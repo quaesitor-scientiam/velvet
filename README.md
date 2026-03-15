@@ -135,7 +135,7 @@ enum Permission {
 
 ### Inlay Hints
 
-Type hints after `:=`, parameter name hints at call sites, range operator hints, implicit `err →` hints in `or {}` blocks, enum field value hints, and constant type hints.
+Type hints after `:=`, parameter name hints at call sites, range operator hints, implicit `err →` hints in `or {}` blocks, enum field value hints, constant type hints, and inferred return type hints on anonymous functions.
 
 **Anonymous function return type hints** — anonymous functions with no explicit return type show the inferred return type as an inlay hint on the closing `}`:
 
