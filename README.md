@@ -262,7 +262,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.1.0
+# velvet version 0.2.2
 ```
 
 ---
@@ -287,18 +287,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.1.0
-[INFO] Latest release: 0.1.0
-[SUCCESS] velvet is up to date (0.1.0)
+[INFO] Local version: 0.2.2
+[INFO] Latest release: 0.2.2
+[SUCCESS] velvet is up to date (0.2.2)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.0.6
-[INFO] Latest release: 0.1.0
-[UPDATE] velvet 0.1.0 is available (you have 0.0.6)
+[INFO] Local version: 0.2.1
+[INFO] Latest release: 0.2.2
+[UPDATE] velvet 0.2.2 is available (you have 0.2.1)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
