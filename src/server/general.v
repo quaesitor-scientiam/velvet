@@ -309,6 +309,11 @@ fn (mut ls LanguageServer) apply_initialization_options(options lsp.LSPAny) {
 					ls.cfg.inlay_hints.enable_enum_field_value_hints = v
 				}
 			}
+			if v := ih['enable_anon_fn_return_type_hints'] {
+				if v is bool {
+					ls.cfg.inlay_hints.enable_anon_fn_return_type_hints = v
+				}
+			}
 
 			ls.client.log_message('Applied inlay hint settings from initializationOptions', .info)
 			loglib.info('Applied inlay hint settings from initializationOptions')
