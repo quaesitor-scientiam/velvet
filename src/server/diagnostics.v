@@ -3,9 +3,12 @@ module server
 import lsp
 import time
 import loglib
+import config
+import analyzer
 import server.tform
 import server.inspections
 import server.inspections.compiler
+import server.inspections.psi_inspections
 
 pub fn (mut ls LanguageServer) run_diagnostics_in_bg(uri lsp.DocumentUri) {
 	ls.bg.queue(fn [mut ls, uri] () {
@@ -17,7 +20,8 @@ pub fn (mut ls LanguageServer) run_diagnostics(uri lsp.DocumentUri) {
 	watch := time.new_stopwatch(auto_start: true)
 	project_root := ls.project_resolver.resolve(uri)
 	ls.reporter.clear(uri)
-	ls.reporter.run_all_inspections(uri, project_root)
+	file := ls.opened_files[uri] or { analyzer.OpenedFile{psi_file: unsafe { nil }} }
+	ls.reporter.run_all_inspections(uri, project_root, ls.cfg.inspections, file)
 	ls.reporter.publish(mut ls.writer, uri)
 
 	loglib.with_fields({
@@ -27,16 +31,27 @@ pub fn (mut ls LanguageServer) run_diagnostics(uri lsp.DocumentUri) {
 }
 
 pub struct DiagnosticReporter {
+pub mut:
+	reports map[lsp.DocumentUri][]inspections.Report
 mut:
 	compiler_path string
-	reports       map[lsp.DocumentUri][]inspections.Report
 }
 
-fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_root string) {
+fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_root string, cfg config.InspectionsConfig, file analyzer.OpenedFile) {
 	mut source := compiler.CompilerReportsSource{
 		compiler_path: d.compiler_path
 	}
 	d.reports[uri] = source.process(uri, project_root)
+
+	// PSI-based inspections only run when a live file is open.
+	if isnil(file.psi_file) || file.psi_file.is_stub_based() {
+		return
+	}
+
+	if cfg.enable_unused_parameter_warning {
+		mut insp := psi_inspections.UnusedParameterInspection{}
+		d.reports[uri] << insp.process(file.psi_file)
+	}
 }
 
 fn (mut d DiagnosticReporter) clear(uri lsp.DocumentUri) {

@@ -164,4 +164,11 @@ enable_super_interfaces_lens = true
 # ```
 # Note: "all file tests" is shown only for the first test function in the file.
 enable_run_tests_lens = true
+
+# Specifies PSI-based inspection warnings.
+[inspections]
+# Warn when a function parameter is declared but never referenced in the function body.
+# Parameters starting with `_` and test_* functions are excluded.
+# By default, enabled.
+enable_unused_parameter_warning = true
 '

@@ -56,6 +56,13 @@ pub fn (mut diff Diff) append_as_next_line(line int, text string) {
 	}
 }
 
+pub fn (mut diff Diff) replace_range(range lsp.Range, new_text string) {
+	diff.edits << Edit{
+		range:    range
+		new_text: new_text
+	}
+}
+
 pub fn (mut diff Diff) remove_lines(start_line int, end_line int) {
 	start_pos := Diff.line_begin_pos(start_line)
 	end_pos := Diff.line_begin_pos(end_line)

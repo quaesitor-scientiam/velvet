@@ -185,13 +185,23 @@ Read vs write access highlighted differently; updates on cursor move.
 
 Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unused Import.
 
+**Extract Variable** — replaces any selected expression with a fresh `name := expr` declaration inserted on the line above. Trigger: place the cursor on a compound expression and invoke the code-action light-bulb. The variable name is inferred from the expression where possible (e.g. `foo.bar()` → `bar`), otherwise `extracted` is used.
+
+**Convert `if`/`else` to `match`** — converts an `if` / `else if` chain whose every branch compares the same subject expression with `==` into an idiomatic V `match` block. A trailing `else` branch is preserved as the `match else` arm. Trigger: place the cursor anywhere on the leading `if` keyword and invoke the light-bulb.
+
 ### Code Lens
 
-Inline annotations above `fn main()`, test functions, interface declarations, and struct declarations; shows run controls and implementation counts (see [Editor Support](#editor-support) for per-editor setup).
+*Currently not supported by Zed*. Inline annotations above `fn main()`, test functions, interface declarations, and struct declarations; shows run controls and implementation counts (see [Editor Support](#editor-support) for per-editor setup).
 
 ### Diagnostics
 
 Real V compiler errors, warnings, and notices; unused symbols tagged with `DiagnosticTag.unnecessary`, deprecated symbols with `DiagnosticTag.deprecated`.
+
+**PSI-based warnings** (velvet-native, configurable):
+
+- **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored.
+
+Enabled by default; can be toggled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
 
 ---
 
@@ -338,6 +348,11 @@ enable_run_lens = true
 enable_inheritors_lens = true
 enable_super_interfaces_lens = true
 enable_run_tests_lens = true
+
+[inspections]
+# Warn on parameters never referenced in the function body.
+# Parameters prefixed with `_` and test_* functions are excluded.
+enable_unused_parameter_warning = true
 ```
 
 > **Editor override:** All of the above settings can also be supplied at runtime via the LSP `initializationOptions` field — no config file required. Editors like Zed send these automatically from `settings.json`. Values from `initializationOptions` take precedence over the TOML file.

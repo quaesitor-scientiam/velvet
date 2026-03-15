@@ -39,6 +39,8 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.register_intention(intentions.AddFlagAttributeIntention{})
 	ls.register_intention(intentions.AddHeapAttributeIntention{})
 	ls.register_intention(intentions.MakePublicIntention{})
+	ls.register_intention(intentions.ExtractVariableIntention{})
+	ls.register_intention(intentions.ConvertIfToMatchIntention{})
 
 	ls.register_compiler_quick_fix(intentions.MakeMutableQuickFix{})
 	ls.register_compiler_quick_fix(intentions.ImportModuleQuickFix{})
@@ -310,6 +312,20 @@ fn (mut ls LanguageServer) apply_initialization_options(options lsp.LSPAny) {
 
 			ls.client.log_message('Applied inlay hint settings from initializationOptions', .info)
 			loglib.info('Applied inlay hint settings from initializationOptions')
+		}
+
+		inspections_any := options['inspections'] or { lsp.LSPAny('') }
+		if inspections_any is map[string]lsp.LSPAny {
+			insp := (inspections_any as map[string]lsp.LSPAny).clone()
+
+			if v := insp['enable_unused_parameter_warning'] {
+				if v is bool {
+					ls.cfg.inspections.enable_unused_parameter_warning = v
+				}
+			}
+
+			ls.client.log_message('Applied inspections settings from initializationOptions', .info)
+			loglib.info('Applied inspections settings from initializationOptions')
 		}
 
 		code_lens_any := options['code_lens'] or { lsp.LSPAny('') }
