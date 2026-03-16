@@ -33,7 +33,7 @@ pub mut:
 
 pub struct InspectionsConfig {
 pub mut:
-	enable_unused_parameter_warning bool = true
+	enable_unused_parameter_warning bool
 }
 
 pub struct EditorConfig {
@@ -173,7 +173,7 @@ pub fn from_toml(root string, path string, content string) !EditorConfig {
 	inspections_table := res.value('inspections')
 	enable_unused_param := inspections_table.value('enable_unused_parameter_warning')
 	econfig.inspections.enable_unused_parameter_warning = if enable_unused_param is toml.Null {
-		true // default to true
+		false // default to false
 	} else {
 		enable_unused_param.bool()
 	}

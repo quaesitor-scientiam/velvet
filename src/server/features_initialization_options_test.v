@@ -128,6 +128,50 @@ fn test_init_options_unknown_keys_no_crash() {
 	assert true
 }
 
+// --- raw JSON string path (production wire format) ---
+
+fn test_init_options_raw_json_inspections_enable() {
+	mut ls := new_init_opt_ls()
+	raw := '{"inspections":{"enable_unused_parameter_warning":true}}'
+	ls.apply_initialization_options(lsp.LSPAny(raw))
+	assert ls.cfg.inspections.enable_unused_parameter_warning == true
+}
+
+fn test_init_options_raw_json_inspections_disable() {
+	mut ls := new_init_opt_ls()
+	ls.cfg.inspections.enable_unused_parameter_warning = true
+	raw := '{"inspections":{"enable_unused_parameter_warning":false}}'
+	ls.apply_initialization_options(lsp.LSPAny(raw))
+	assert ls.cfg.inspections.enable_unused_parameter_warning == false
+}
+
+fn test_init_options_raw_json_semantic_tokens() {
+	mut ls := new_init_opt_ls()
+	raw := '{"enable_semantic_tokens":"syntax"}'
+	ls.apply_initialization_options(lsp.LSPAny(raw))
+	assert ls.cfg.enable_semantic_tokens == config.SemanticTokensMode.syntax
+}
+
+fn test_init_options_raw_json_inlay_hints() {
+	mut ls := new_init_opt_ls()
+	raw := '{"inlay_hints":{"enable":false,"enable_type_hints":false}}'
+	ls.apply_initialization_options(lsp.LSPAny(raw))
+	assert ls.cfg.inlay_hints.enable == false
+	assert ls.cfg.inlay_hints.enable_type_hints == false
+}
+
+fn test_init_options_raw_json_null_no_crash() {
+	mut ls := new_init_opt_ls()
+	ls.apply_initialization_options(lsp.LSPAny('null'))
+	assert true
+}
+
+fn test_init_options_raw_json_empty_no_crash() {
+	mut ls := new_init_opt_ls()
+	ls.apply_initialization_options(lsp.LSPAny(''))
+	assert true
+}
+
 // --- enable_anon_fn_return_type_hints ---
 
 fn test_init_options_anon_fn_return_type_hints_disable() {

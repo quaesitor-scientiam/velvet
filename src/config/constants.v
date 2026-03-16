@@ -169,6 +169,6 @@ enable_run_tests_lens = true
 [inspections]
 # Warn when a function parameter is declared but never referenced in the function body.
 # Parameters starting with `_` and test_* functions are excluded.
-# By default, enabled.
-enable_unused_parameter_warning = true
+# By default, disabled. Set to true to enable.
+enable_unused_parameter_warning = false
 '

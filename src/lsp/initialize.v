@@ -11,8 +11,11 @@ pub mut:
 	client_info ClientInfo  @[json: clientInfo]
 	root_uri    DocumentUri @[json: rootUri]
 	root_path   DocumentUri @[json: rootPath]
-	// TODO: Change this to `?LSPAny` once V fixed its JSON decoder codegen. (or shall we use json2?)
-	initialization_options LSPAny @[json: initializationOptions]
+	// Stored as a raw JSON string so the V compiler does not attempt to decode
+	// the arbitrary JSON object into the LSPAny sum type (which it cannot do
+	// reliably for map variants). apply_initialization_options re-parses this
+	// string with x.json2 at runtime.
+	initialization_options string @[raw; json: initializationOptions]
 	capabilities           ClientCapabilities
 	trace                  string
 	workspace_folders      []WorkspaceFolder @[skip]

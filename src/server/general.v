@@ -8,6 +8,8 @@ import metadata
 import arrays
 import config
 import loglib
+import x.json2
+import time
 import analyzer.index
 import server.protocol
 import server.semantic
@@ -27,14 +29,11 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.project_resolver = workspace.ProjectResolver.new(ls.root_uri.path())
 
 	ls.progress.support_work_done_progress = params.capabilities.window.work_done_progress
-	options := params.initialization_options
-	if options is string {
-		ls.initialization_options = options.fields()
-	}
+	ls.initialization_options = params.initialization_options.fields()
 
 	ls.print_info(params.process_id, params.client_info)
 	ls.setup()
-	ls.apply_initialization_options(params.initialization_options)
+	ls.apply_initialization_options(lsp.LSPAny(params.initialization_options))
 
 	ls.register_intention(intentions.AddFlagAttributeIntention{})
 	ls.register_intention(intentions.AddHeapAttributeIntention{})
@@ -250,11 +249,97 @@ fn (mut ls LanguageServer) setup() {
 	ls.setup_vpaths()
 }
 
+// lsp_any_from_json2 converts a json2.Any value into lsp.LSPAny recursively.
+fn lsp_any_from_json2(val json2.Any) lsp.LSPAny {
+	match val {
+		map[string]json2.Any {
+			mut m := map[string]lsp.LSPAny{}
+			for k, v in val {
+				m[k] = lsp_any_from_json2(v)
+			}
+			return lsp.LSPAny(m)
+		}
+		[]json2.Any {
+			mut arr := []lsp.LSPAny{}
+			for v in val {
+				arr << lsp_any_from_json2(v)
+			}
+			return lsp.LSPAny(arr)
+		}
+		bool {
+			return lsp.LSPAny(val)
+		}
+		f64 {
+			return lsp.LSPAny(val)
+		}
+		f32 {
+			return lsp.LSPAny(f64(val))
+		}
+		i64 {
+			return lsp.LSPAny(f64(val))
+		}
+		int {
+			return lsp.LSPAny(f64(val))
+		}
+		i32 {
+			return lsp.LSPAny(f64(val))
+		}
+		i16 {
+			return lsp.LSPAny(f64(val))
+		}
+		i8 {
+			return lsp.LSPAny(f64(val))
+		}
+		u64 {
+			return lsp.LSPAny(f64(val))
+		}
+		u32 {
+			return lsp.LSPAny(f64(val))
+		}
+		u16 {
+			return lsp.LSPAny(f64(val))
+		}
+		u8 {
+			return lsp.LSPAny(f64(val))
+		}
+		string {
+			return lsp.LSPAny(val)
+		}
+		time.Time {
+			return lsp.LSPAny(val.str())
+		}
+		json2.Null {
+			return lsp.LSPAny('')
+		}
+	}
+}
+
 // apply_initialization_options applies settings sent by the client as a JSON
 // object in the LSP initializationOptions field. This overrides any values
 // loaded from the TOML config file, allowing editors like Zed to control
 // features without requiring users to edit config files on disk.
+//
+// NOTE: V's json.decode stores JSON objects in LSPAny as raw JSON strings
+// rather than map[string]LSPAny. We detect this and re-parse with json2
+// so that both the direct-map path (used in tests) and the wire path
+// (used in production) work correctly.
 fn (mut ls LanguageServer) apply_initialization_options(options lsp.LSPAny) {
+	// If the decoder gave us a raw JSON string (the common production path),
+	// parse it with json2 and convert into a proper map before proceeding.
+	if options is string {
+		raw := options as string
+		if raw == '' || raw == 'null' {
+			return
+		}
+		parsed := json2.decode[json2.Any](raw) or {
+			loglib.with_fields({'err': err.str()}).warn('apply_initialization_options: failed to parse options string')
+			return
+		}
+		converted := lsp_any_from_json2(parsed)
+		ls.apply_initialization_options(converted)
+		return
+	}
+
 	if options is map[string]lsp.LSPAny {
 		// enable_semantic_tokens
 		if sem_any := options['enable_semantic_tokens'] {

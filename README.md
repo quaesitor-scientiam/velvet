@@ -201,7 +201,7 @@ Real V compiler errors, warnings, and notices; unused symbols tagged with `Diagn
 
 - **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored.
 
-Enabled by default; can be toggled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
+Disabled by default; can be enabled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
 
 ---
 
@@ -352,7 +352,8 @@ enable_run_tests_lens = true
 [inspections]
 # Warn on parameters never referenced in the function body.
 # Parameters prefixed with `_` and test_* functions are excluded.
-enable_unused_parameter_warning = true
+# Disabled by default. Set to true to enable.
+enable_unused_parameter_warning = false
 ```
 
 > **Editor override:** All of the above settings can also be supplied at runtime via the LSP `initializationOptions` field — no config file required. Editors like Zed send these automatically from `settings.json`. Values from `initializationOptions` take precedence over the TOML file.
