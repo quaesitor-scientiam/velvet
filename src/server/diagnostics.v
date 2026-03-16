@@ -41,7 +41,16 @@ fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_r
 	mut source := compiler.CompilerReportsSource{
 		compiler_path: d.compiler_path
 	}
-	d.reports[uri] = source.process(uri, project_root)
+	mut compiler_reports := source.process(uri, project_root)
+	// `v vet` independently emits unused-parameter warnings.  When the
+	// inspection is disabled we must strip them here so the setting is
+	// honoured for both the PSI pass and the compiler/vet pass.
+	if !cfg.enable_unused_parameter_warning {
+		compiler_reports = compiler_reports.filter(
+			!it.message.starts_with("unused parameter '")
+		)
+	}
+	d.reports[uri] = compiler_reports
 
 	// PSI-based inspections only run when a live file is open.
 	if isnil(file.psi_file) || file.psi_file.is_stub_based() {
