@@ -40,6 +40,7 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.register_intention(intentions.MakePublicIntention{})
 	ls.register_intention(intentions.ExtractVariableIntention{})
 	ls.register_intention(intentions.ConvertIfToMatchIntention{})
+	ls.register_intention(intentions.ImplementInterfaceIntention{})
 
 	ls.register_compiler_quick_fix(intentions.MakeMutableQuickFix{})
 	ls.register_compiler_quick_fix(intentions.ImportModuleQuickFix{})

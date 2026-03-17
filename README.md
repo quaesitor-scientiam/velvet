@@ -191,6 +191,8 @@ Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unu
 
 **Convert `if`/`else` to `match`** — converts an `if` / `else if` chain whose every branch compares the same subject expression with `==` into an idiomatic V `match` block. A trailing `else` branch is preserved as the `match else` arm. Trigger: place the cursor anywhere on the leading `if` keyword and invoke the light-bulb.
 
+**Implement interface** — when the cursor is on a struct declaration, scans all interfaces defined in the workspace and generates stub method bodies for every method the struct does not yet implement. Methods that the struct already satisfies (through `search.supers`) are skipped. If two unimplemented interfaces share a method name, only one stub is emitted. Each stub contains `// TODO: implement` and follows V naming conventions (single-letter receiver). Trigger: place the cursor on the struct name and invoke the light-bulb.
+
 ### Code Lens
 
 *Currently not supported by Zed*. Inline annotations above `fn main()`, test functions, interface declarations, and struct declarations; shows run controls and implementation counts (see [Editor Support](#editor-support) for per-editor setup).
@@ -270,7 +272,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.2.6
+# velvet version 0.2.7
 ```
 
 ---
@@ -295,18 +297,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.6
-[INFO] Latest release: 0.2.6
-[SUCCESS] velvet is up to date (0.2.6)
+[INFO] Local version: 0.2.7
+[INFO] Latest release: 0.2.7
+[SUCCESS] velvet is up to date (0.2.7)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.5
-[INFO] Latest release: 0.2.6
-[UPDATE] velvet 0.2.6 is available (you have 0.2.5)
+[INFO] Local version: 0.2.6
+[INFO] Latest release: 0.2.7
+[UPDATE] velvet 0.2.7 is available (you have 0.2.6)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
