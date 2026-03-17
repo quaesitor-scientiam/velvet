@@ -16,6 +16,8 @@
   - [Neovim](#neovim)
     - [Code Lens in Neovim](#code-lens-in-neovim)
   - [CLion](#clion)
+    - [Prerequisites](#prerequisites)
+    - [Adding velvet via LSP4IJ](#adding-velvet-via-lsp4ij)
     - [Code Lens in CLion](#code-lens-in-clion)
 - [Troubleshooting](#troubleshooting)
   - [Default keymaps produce nothing (grt, grr, grn, gO)](#default-keymaps-produce-nothing-grt-grr-grn-go)
@@ -536,22 +538,29 @@ Any editor that supports the Language Server Protocol can use velvet by pointing
 
 ### CLion
 
-CLion 2023.2 and later include built-in LSP support — no plugin is required. For earlier versions, install the **LSP Support** plugin from the JetBrains Marketplace first.
+velvet is used in CLion through the **LSP4IJ** plugin. The intellij-v plugin (V language support for JetBrains IDEs) is a pure native plugin — it has no LSP client of its own — so its features (syntax highlighting, completions, navigation) and velvet's LSP features run side by side and will overlap. You have two options:
 
-> **Note:** CLion has no built-in syntax highlighting for V. All LSP features (completion, hover, go-to-definition, find references, rename, diagnostics, etc.) will work correctly, but the editor will not colour the source as V-specific syntax — it will fall back to plain text highlighting.
+**Option A — velvet only (recommended):** Disable the intellij-v plugin entirely and rely on velvet via LSP4IJ for all language support. You lose the native IntelliJ PSI features (e.g. native debugger integration) but get velvet's full LSP feature set without any duplication.
 
-#### CLion 2023.2+ (built-in LSP)
+**Option B — intellij-v plugin + velvet side-by-side:** Keep both. Expect some duplication of completion items, inlay hints, and diagnostics because both are active for every `.v` file. There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them.
 
-1. Open **Settings** → **Languages & Frameworks** → **Language Server Protocol**.
-2. If **Language Server Protocol** is not listed, install the [LSP4IJ plugin](https://github.com/redhat-developer/lsp4ij/tree/main)
-3. Click **+** to add a new server.
-4. Fill in the fields:
+#### Prerequisites
+
+1. Install the [LSP4IJ plugin](https://plugins.jetbrains.com/plugin/23257-lsp4ij) from the JetBrains Marketplace and restart CLion.
+2. *(Option A only)* Disable the intellij-v plugin: **Settings** → **Plugins** → find **Vlang** / **V** → uncheck it → restart CLion.
+
+#### Adding velvet via LSP4IJ
+
+1. Open **Settings** → **Languages & Frameworks** → **Language Servers** (this entry is added by LSP4IJ).
+2. Click **+** to add a new server.
+3. Fill in the fields:
 
    | Field | Value |
    |---|---|
    | Name | `velvet` |
-   | Command | Path to the velvet binary (see below) |
-   | File name patterns | `*.v;*.vsh;*.vv` |
+   | Server / Command | Path to the velvet binary (see below) |
+   | Mappings / File name patterns | `*.v` |
+   | Mappings / File type | press `+`, then choose **V** (or use file-name patterns only if the V file type isn’t registered) |
 
    **Linux / macOS:**
 
@@ -565,18 +574,10 @@ CLion 2023.2 and later include built-in LSP support — no plugin is required. F
    C:\Users\<you>\.config\velvet\bin\velvet.exe
    ```
 
-5. Leave the **Working directory** blank — CLion will use the project root automatically.
-6. Click **OK** and restart CLion if prompted.
+4. Leave the **Working directory** blank — CLion uses the project root automatically.
+5. Click **OK** and restart CLion if prompted.
 
-No `--stdio` flag is needed in the command. velvet defaults to stdio transport internally.
-
-#### Older CLion (LSP Support plugin)
-
-1. Install the **LSP Support** plugin: **Settings** → **Plugins** → search for `LSP Support` → **Install** → restart CLion.
-2. After restart, open **Settings** → **Languages & Frameworks** → **LSP Support** → **Server Definitions**.
-3. Set the **Extension** to `v` and the **Path** to the velvet binary.
-4. Repeat for the `vsh` and `vv` extensions if needed.
-5. Click **OK**.
+No `--stdio` flag is needed. velvet defaults to stdio transport internally.
 
 #### Code Lens in CLion
 
