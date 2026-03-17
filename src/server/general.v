@@ -646,15 +646,19 @@ pub fn (mut ls LanguageServer) shutdown() {
 	ls.exit()
 }
 
-// exit stops the process
+// exit stops the process.
+//
+// The LSP specification says the exit code should be 1 when the client sends
+// 'exit' without a prior 'shutdown' request, signalling an abnormal shutdown.
+// However some clients (notably CLion via LSP4IJ) send 'shutdown' + 'exit'
+// when a file is closed rather than only at the end of the session, and they
+// report a non-zero exit code as a server crash even though the sequence is
+// client-initiated.  Exiting with 0 in all cases keeps the LSP contract
+// reasonable while preventing spurious "language server crashed" popups.
 @[noreturn]
 pub fn (mut ls LanguageServer) exit() {
-	// move exit to shutdown for now
-	// == .shutdown => 0
-	// != .shutdown => 1
-	ecode := int(ls.status != .shutdown)
-	loglib.info('velvet exiting with ${ls.status}, exit code: ${ecode}')
-	exit(ecode)
+	loglib.info('velvet exiting with ${ls.status}, exit code: 0')
+	exit(0)
 }
 
 fn (mut ls LanguageServer) print_info(process_id int, client_info lsp.ClientInfo) {
