@@ -637,7 +637,12 @@ fn (mut ls LanguageServer) setup_stubs() {
 	}
 }
 
-// shutdown sets the state to shutdown but does not exit
+// shutdown performs an orderly LSP shutdown.
+//
+// The caller (handle_jsonrpc) is responsible for writing the null response
+// required by the LSP spec BEFORE calling this function.  shutdown() itself
+// must not write anything — the response writer may already be flushed by
+// the time we get here, and writing again would corrupt the stream.
 @[noreturn]
 pub fn (mut ls LanguageServer) shutdown() {
 	ls.bg.stop()
@@ -648,13 +653,11 @@ pub fn (mut ls LanguageServer) shutdown() {
 
 // exit stops the process.
 //
-// The LSP specification says the exit code should be 1 when the client sends
-// 'exit' without a prior 'shutdown' request, signalling an abnormal shutdown.
-// However some clients (notably CLion via LSP4IJ) send 'shutdown' + 'exit'
-// when a file is closed rather than only at the end of the session, and they
-// report a non-zero exit code as a server crash even though the sequence is
-// client-initiated.  Exiting with 0 in all cases keeps the LSP contract
-// reasonable while preventing spurious "language server crashed" popups.
+// Always exits with code 0.  The LSP spec says exit code 1 signals an abnormal
+// shutdown when 'exit' is sent without a prior 'shutdown', but some clients
+// (notably CLion via LSP4IJ) send 'shutdown' + 'exit' per-file and incorrectly
+// treat a non-zero exit code as a server crash.  Exiting with 0 is safe and
+// prevents spurious "language server crashed" notifications.
 @[noreturn]
 pub fn (mut ls LanguageServer) exit() {
 	loglib.info('velvet exiting with ${ls.status}, exit code: 0')

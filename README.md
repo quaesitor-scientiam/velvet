@@ -544,13 +544,20 @@ The intellij-v plugin **must remain enabled** for syntax highlighting to work. J
 
 The consequence is that both are active for every `.v` file at once, and some features will be duplicated (completion items, inlay hints, diagnostics). There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them. This is a known limitation of running a native language plugin alongside an LSP client in JetBrains IDEs.
 
-**Disabling semantic token duplication** — if you notice function names, type names, or other identifiers highlighted twice (once by the intellij-v lexer and once by velvet's semantic tokens), you can disable velvet's semantic tokens entirely while keeping all other LSP features (hover, completion, go-to-definition, diagnostics, code lens, etc.) fully active. Add the following to your per-project `.velvet/config.toml` or to your global `~/.config/velvet/config.toml`:
+**Disabling semantic token/inlay hint duplication** — if you notice function names, type names, or other identifiers highlighted twice (once by the intellij-v lexer and once by velvet's semantic tokens), you can disable velvet's semantic tokens entirely while keeping all other LSP features (hover, completion, go-to-definition, diagnostics, code lens, etc.) fully active. Add the following to your per-project `.velvet/config.toml` or to your global `~/.config/velvet/config.toml`:
 
 ```toml
 enable_semantic_tokens = "none"
 ```
 
-This causes velvet to return an empty token list for every semantic tokens request, so only the intellij-v plugin's native highlighting applies. All other velvet features are unaffected.
+This causes velvet to return an empty token list for every semantic tokens request, so only the intellij-v plugin's native highlighting applies. Inlay hints is another area where duplication might occur. The following addition in the above mentioned `config.toml` will resolve that:
+
+```toml
+[inlay_hints]
+enable = false
+```
+
+All other velvet features are unaffected.
 
 > **Requires velvet ≥ 0.2.5 (rebuilt from source).** Older binaries had a bug where a `none` option return from the semantic tokens handler was incorrectly forwarded to LSP4IJ as an error response instead of an empty token list, causing LSP4IJ to ignore the setting and fall back to a previously cached result. The fix (returning `SemanticTokens{}` instead of an error when disabled) is present in the current source and takes effect after rebuilding.
 

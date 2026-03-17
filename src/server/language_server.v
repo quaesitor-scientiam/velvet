@@ -134,8 +134,11 @@ pub fn (mut ls LanguageServer) handle_jsonrpc(request &jsonrpc.Request, mut rw j
 		// but we'll just put it here since we want to formally
 		// shutdown the server after a certain timeout period.
 		'shutdown' {
+			// The LSP spec requires the server to respond with null before exiting.
+			// Exiting before writing the response causes LSP4IJ (and other clients)
+			// to time out waiting for the reply and report a spurious crash.
+			w.write_empty()
 			ls.shutdown()
-			return
 		}
 		'exit' {
 			ls.exit()
