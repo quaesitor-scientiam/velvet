@@ -207,21 +207,27 @@ Disabled by default; can be enabled via `config.toml` or `initializationOptions`
 
 ## Building from Source
 
-> **This repository uses nested Git submodules.** Clone with:
->
-> ```sh
-> git clone --recurse-submodules https://github.com/DaZhi-the-Revelator/velvet
-> ```
->
-> Or, if you already cloned without `--recurse-submodules`:
->
-> ```sh
-> git submodule update --init --recursive
-> ```
->
-> This initialises both `tree_sitter_v` (the V grammar) and the nested `tree_sitter_v/bindings/core` submodule (the tree-sitter C runtime). **Omitting `--recursive` is the most common cause of build failures** (`tree_sitter/api.h` not found).
->
-> **On Windows, use GCC.** TCC can run into issues with some generated C code.
+**This repository uses nested Git submodules.** Clone with:
+
+```sh
+git clone --recurse-submodules https://github.com/DaZhi-the-Revelator/velvet
+```
+
+**If** you already cloned the repository with:
+
+```sh
+git clone https://github.com/DaZhi-the-Revelator/velvet
+```
+
+without `--recurse-submodules` run this command in the created `velvet` subdirectory:
+
+```sh
+git submodule update --init --recursive
+```
+
+This initializes both `tree_sitter_v` (the V grammar) and the nested `tree_sitter_v/bindings/core` submodule (the tree-sitter C runtime). **Omitting `--recursive` is the most common cause of build failures** (`tree_sitter/api.h` not found).
+
+**On Windows, use GCC.** TCC can run into issues with some generated C code.
 
 Update V to the latest version first:
 
