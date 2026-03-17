@@ -16,6 +16,9 @@ pub mut:
 	tree        &bindings.Tree[bindings.NodeType] = unsafe { nil }
 	source_text string
 	root        PsiElement
+	// Cached result of source_text.split_into_lines().
+	// Populated on first use; invalidated on reparse.
+	source_lines []string
 }
 
 pub fn new_psi_file(path string, tree &bindings.Tree[bindings.NodeType], source_text string) &PsiFile {
@@ -68,6 +71,7 @@ pub fn (mut f PsiFile) reparse(new_code string, mut p parser.Parser) {
 	res := p.parse_code_with_tree(new_code, unsafe { nil })
 	f.tree = res.tree
 	f.source_text = res.source_text
+	f.source_lines = []string{} // invalidate line cache
 	f.root = create_element(AstNode(res.tree.root_node()), f)
 
 	loglib.with_duration(time.since(now)).with_fields({
@@ -91,6 +95,21 @@ pub fn (p &PsiFile) text() string {
 	return p.source_text
 }
 
+// get_lines returns a cached slice of the source lines.
+// The cache is built on first call and reused for all subsequent calls,
+// avoiding repeated O(n) splits during indexing.
+// The receiver is immutable so callers that only hold `&PsiFile` can use it;
+// the internal cache write is safe because the lines are derived deterministically
+// from `source_text`, which never changes between reparse() calls.
+@[inline]
+pub fn (p &PsiFile) get_lines() []string {
+	if p.source_lines.len == 0 && p.source_text.len > 0 {
+		mut mp := unsafe { p }
+		mp.source_lines = p.source_text.split_into_lines()
+	}
+	return p.source_lines
+}
+
 pub fn (mut p PsiFile) free() {
 	if !isnil(p.tree) {
 		unsafe { p.tree.free() }
@@ -99,7 +118,7 @@ pub fn (mut p PsiFile) free() {
 }
 
 pub fn (p &PsiFile) symbol_at(range TextRange) u8 {
-	lines := p.source_text.split_into_lines()
+	lines := p.get_lines()
 	line := lines[range.line] or { return 0 }
 	return line[range.column - 1] or { return 0 }
 }

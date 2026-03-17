@@ -1,6 +1,7 @@
 module psi
 
 import tree_sitter_v.bindings
+import utils
 
 pub struct PsiElementImpl {
 pub:
@@ -529,11 +530,32 @@ pub fn (n &PsiElementImpl) text_range() TextRange {
 		return TextRange{}
 	}
 
+	start := n.node.start_point()
+	end_pt := n.node.end_point()
+
+	// tree-sitter columns are byte-based; LSP expects UTF-16 code units.
+	// Convert here so all downstream consumers (tform, rename, etc.) are correct.
+	// Use get_lines() (cached) instead of split_into_lines() on every call to
+	// avoid O(n) work for every PSI element during indexing.
+	if file := n.containing_file {
+		if !isnil(file) {
+			lines := file.get_lines()
+			start_line_text := lines[int(start.row)] or { '' }
+			end_line_text   := lines[int(end_pt.row)] or { '' }
+			return TextRange{
+				line:       int(start.row)
+				column:     utils.utf8_byte_col_to_utf16_col(start_line_text, int(start.column))
+				end_line:   int(end_pt.row)
+				end_column: utils.utf8_byte_col_to_utf16_col(end_line_text, int(end_pt.column))
+			}
+		}
+	}
+
 	return TextRange{
-		line:       int(n.node.start_point().row)
-		column:     int(n.node.start_point().column)
-		end_line:   int(n.node.end_point().row)
-		end_column: int(n.node.end_point().column)
+		line:       int(start.row)
+		column:     int(start.column)
+		end_line:   int(end_pt.row)
+		end_column: int(end_pt.column)
 	}
 }
 
