@@ -270,7 +270,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.2.4
+# velvet version 0.2.5
 ```
 
 ---
@@ -295,18 +295,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.4
-[INFO] Latest release: 0.2.4
-[SUCCESS] velvet is up to date (0.2.4)
+[INFO] Local version: 0.2.5
+[INFO] Latest release: 0.2.5
+[SUCCESS] velvet is up to date (0.2.5)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.3
-[INFO] Latest release: 0.2.4
-[UPDATE] velvet 0.2.4 is available (you have 0.2.3)
+[INFO] Local version: 0.2.4
+[INFO] Latest release: 0.2.5
+[UPDATE] velvet 0.2.5 is available (you have 0.2.4)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -540,7 +540,7 @@ Any editor that supports the Language Server Protocol can use velvet by pointing
 
 velvet is used in CLion through the **LSP4IJ** plugin alongside the intellij-v plugin. The intellij-v plugin is a pure native plugin with no LSP client — it handles syntax highlighting via IntelliJ's lexer APIs. velvet handles all language intelligence via LSP. Both must be active at the same time.
 
-The intellij-v plugin **must remain enabled** for syntax highlighting to work. JetBrains IDEs do not use LSP semantic tokens for base syntax colouring — they require a native lexer registered by a language plugin. velvet's semantic tokens are overlays that sit *on top* of the native highlighting; without the intellij-v plugin active, `.v` files render as plain unstyled text regardless of what velvet sends.
+The intellij-v plugin **must remain enabled** for syntax highlighting to work. JetBrains IDEs do not use LSP semantic tokens for base syntax coloring — they require a native lexer registered by a language plugin. velvet's semantic tokens are overlays that sit *on top* of the native highlighting; without the intellij-v plugin active, `.v` files render as plain un-styled text regardless of what velvet sends.
 
 The consequence is that both are active for every `.v` file at once, and some features will be duplicated (completion items, inlay hints, diagnostics). There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them. This is a known limitation of running a native language plugin alongside an LSP client in JetBrains IDEs.
 
@@ -550,7 +550,9 @@ The consequence is that both are active for every `.v` file at once, and some fe
 enable_semantic_tokens = "none"
 ```
 
-This causes velvet to return an empty semantic token response, so only the intellij-v plugin's native highlighting applies. All other velvet features are unaffected.
+This causes velvet to return an empty token list for every semantic tokens request, so only the intellij-v plugin's native highlighting applies. All other velvet features are unaffected.
+
+> **Requires velvet ≥ 0.2.5 (rebuilt from source).** Older binaries had a bug where a `none` option return from the semantic tokens handler was incorrectly forwarded to LSP4IJ as an error response instead of an empty token list, causing LSP4IJ to ignore the setting and fall back to a previously cached result. The fix (returning `SemanticTokens{}` instead of an error when disabled) is present in the current source and takes effect after rebuilding.
 
 #### Prerequisites
 

@@ -291,17 +291,23 @@ pub fn (mut ls LanguageServer) handle_jsonrpc(request &jsonrpc.Request, mut rw j
 			params := json.decode(lsp.SemanticTokensParams, request.params) or {
 				return w.wrap_error(err)
 			}
-			w.write(ls.semantic_tokens(params.text_document, lsp.Range{}) or {
-				return w.wrap_error(err)
-			})
+			if result := ls.semantic_tokens(params.text_document, lsp.Range{}) {
+				w.write(result)
+			} else {
+				// semantic tokens disabled — send an empty token list (not an error)
+				w.write(lsp.SemanticTokens{})
+			}
 		}
 		'textDocument/semanticTokens/range' {
 			params := json.decode(lsp.SemanticTokensRangeParams, request.params) or {
 				return w.wrap_error(err)
 			}
-			w.write(ls.semantic_tokens(params.text_document, params.range) or {
-				return w.wrap_error(err)
-			})
+			if result := ls.semantic_tokens(params.text_document, params.range) {
+				w.write(result)
+			} else {
+				// semantic tokens disabled — send an empty token list (not an error)
+				w.write(lsp.SemanticTokens{})
+			}
 		}
 		'textDocument/documentHighlight' {
 			params := json.decode(lsp.TextDocumentPositionParams, request.params) or {
