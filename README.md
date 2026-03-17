@@ -219,7 +219,7 @@ git clone --recurse-submodules https://github.com/DaZhi-the-Revelator/velvet
 git clone https://github.com/DaZhi-the-Revelator/velvet
 ```
 
-without `--recurse-submodules` run this command in the created `velvet` subdirectory:
+without `--recurse-submodules`, run this command in the created `velvet` subdirectory:
 
 ```sh
 git submodule update --init --recursive
