@@ -538,16 +538,16 @@ Any editor that supports the Language Server Protocol can use velvet by pointing
 
 ### CLion
 
-velvet is used in CLion through the **LSP4IJ** plugin. The intellij-v plugin (V language support for JetBrains IDEs) is a pure native plugin — it has no LSP client of its own — so its features (syntax highlighting, completions, navigation) and velvet's LSP features run side by side and will overlap. You have two options:
+velvet is used in CLion through the **LSP4IJ** plugin alongside the intellij-v plugin. The intellij-v plugin is a pure native plugin with no LSP client — it handles syntax highlighting via IntelliJ's lexer APIs. velvet handles all language intelligence via LSP. Both must be active at the same time.
 
-**Option A — velvet only (recommended):** Disable the intellij-v plugin entirely and rely on velvet via LSP4IJ for all language support. You lose the native IntelliJ PSI features (e.g. native debugger integration) but get velvet's full LSP feature set without any duplication.
+The intellij-v plugin **must remain enabled** for syntax highlighting to work. JetBrains IDEs do not use LSP semantic tokens for base syntax colouring — they require a native lexer registered by a language plugin. velvet's semantic tokens are overlays that sit *on top* of the native highlighting; without the intellij-v plugin active, `.v` files render as plain unstyled text regardless of what velvet sends.
 
-**Option B — intellij-v plugin + velvet side-by-side:** Keep both. Expect some duplication of completion items, inlay hints, and diagnostics because both are active for every `.v` file. There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them.
+The consequence is that both are active for every `.v` file at once, and some features will be duplicated (completion items, inlay hints, diagnostics). There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them. This is a known limitation of running a native language plugin alongside an LSP client in JetBrains IDEs.
 
 #### Prerequisites
 
-1. Install the [LSP4IJ plugin](https://plugins.jetbrains.com/plugin/23257-lsp4ij) from the JetBrains Marketplace and restart CLion.
-2. *(Option A only)* Disable the intellij-v plugin: **Settings** → **Plugins** → find **Vlang** / **V** → uncheck it → restart CLion.
+1. Keep the [intellij-v plugin](https://plugins.jetbrains.com/plugin/24183-vlang) **enabled** — it provides the lexer and syntax highlighting that CLion requires.
+2. Install the [LSP4IJ plugin](https://plugins.jetbrains.com/plugin/23257-lsp4ij) from the JetBrains Marketplace and restart CLion.
 
 #### Adding velvet via LSP4IJ
 
