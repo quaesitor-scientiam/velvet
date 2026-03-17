@@ -544,6 +544,14 @@ The intellij-v plugin **must remain enabled** for syntax highlighting to work. J
 
 The consequence is that both are active for every `.v` file at once, and some features will be duplicated (completion items, inlay hints, diagnostics). There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them. This is a known limitation of running a native language plugin alongside an LSP client in JetBrains IDEs.
 
+**Disabling semantic token duplication** — if you notice function names, type names, or other identifiers highlighted twice (once by the intellij-v lexer and once by velvet's semantic tokens), you can disable velvet's semantic tokens entirely while keeping all other LSP features (hover, completion, go-to-definition, diagnostics, code lens, etc.) fully active. Add the following to your per-project `.velvet/config.toml` or to your global `~/.config/velvet/config.toml`:
+
+```toml
+enable_semantic_tokens = "none"
+```
+
+This causes velvet to return an empty semantic token response, so only the intellij-v plugin's native highlighting applies. All other velvet features are unaffected.
+
 #### Prerequisites
 
 1. Keep the [intellij-v plugin](https://plugins.jetbrains.com/plugin/24183-vlang) **enabled** — it provides the lexer and syntax highlighting that CLion requires.
