@@ -61,6 +61,10 @@ fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_r
 		mut insp := psi_inspections.UnusedParameterInspection{}
 		d.reports[uri] << insp.process(file.psi_file)
 	}
+
+	// Interface compliance check — always enabled (no config flag needed).
+	mut iface_insp := psi_inspections.InterfaceComplianceInspection{}
+	d.reports[uri] << iface_insp.process(file.psi_file)
 }
 
 fn (mut d DiagnosticReporter) clear(uri lsp.DocumentUri) {

@@ -31,9 +31,10 @@ fn (_ &ExtractVariableIntention) invoke(ctx IntentionContext) ?lsp.WorkspaceEdit
 
 	expr_text := expr.get_text()
 	expr_range := expr.text_range()
-	var_name := suggest_var_name(expr)
+	base_name := suggest_var_name(expr)
 	source := ctx.containing_file.text()
 	indent := leading_whitespace(source, expr_range.line)
+	var_name := unique_var_name(base_name, source)
 
 	uri := ctx.containing_file.uri()
 	mut diff := file_diff.Diff.for_file(uri)
@@ -121,6 +122,62 @@ fn suggest_var_name(expr psi.PsiElement) string {
 		}
 	}
 	return 'extracted'
+}
+
+// unique_var_name returns `base_name` if no variable with that name already exists
+// in `source`.  Otherwise it appends incrementing integers (2, 3, …) until a name
+// is found that does not appear as a whole word: `extracted`, `extracted2`, `extracted3`, …
+fn unique_var_name(base_name string, source string) string {
+	if !source_contains_word(source, base_name) {
+		return base_name
+	}
+	for i := 2; ; i++ {
+		candidate := '${base_name}${i}'
+		if !source_contains_word(source, candidate) {
+			return candidate
+		}
+	}
+	return base_name // unreachable
+}
+
+// source_contains_word returns true when `word` appears as a standalone identifier
+// (surrounded by non-word characters) anywhere in `source`.
+// Uses a manual byte scan to avoid relying on `index_after` returning `?int`.
+fn source_contains_word(source string, word string) bool {
+	wlen := word.len
+	slen := source.len
+	if wlen == 0 || slen < wlen {
+		return false
+	}
+	for i := 0; i <= slen - wlen; i++ {
+		// Quick first-byte check before comparing the full word.
+		if source[i] != word[0] {
+			continue
+		}
+		// Compare all bytes of word against source[i..i+wlen].
+		mut match_ := true
+		for j := 1; j < wlen; j++ {
+			if source[i + j] != word[j] {
+				match_ = false
+				break
+			}
+		}
+		if !match_ {
+			continue
+		}
+		// Whole-word boundary check.
+		before_ok := i == 0 || !is_ident_char(source[i - 1])
+		after_pos := i + wlen
+		after_ok := after_pos >= slen || !is_ident_char(source[after_pos])
+		if before_ok && after_ok {
+			return true
+		}
+	}
+	return false
+}
+
+fn is_ident_char(c u8) bool {
+	return (c >= `a` && c <= `z`) || (c >= `A` && c <= `Z`) || (c >= `0` && c <= `9`) || c == `_`
 }
 
 // snake_to_camel_lower converts `some_name` → `someName` for a nicer variable.
