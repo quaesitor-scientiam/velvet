@@ -50,7 +50,7 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 		capabilities: lsp.ServerCapabilities{
 			text_document_sync:           lsp.TextDocumentSyncOptions{
 				open_close: true
-				change:     .full
+				change:     .incremental
 				will_save:  true
 				save:       lsp.SaveOptions{}
 			}
