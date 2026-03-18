@@ -1,7 +1,6 @@
 module intentions
 
 import lsp
-import loglib
 import strings
 import analyzer.psi
 import analyzer.psi.types
@@ -28,13 +27,11 @@ fn (_ &AddMissingMatchArmsIntention) is_matched_message(msg string) bool {
 fn (_ &AddMissingMatchArmsIntention) is_available(ctx IntentionContext) bool {
 	pos := tform.lsp_position_to_position(ctx.position)
 	match_expr := find_nearest_match_from(ctx.containing_file, pos.line) or {
-		loglib.info('[AddMissingMatchArms] no match_expression found near line ${pos.line}')
 		return false
 	}
 	// Try fast path: parse missing arms from diagnostic message.
 	if missing := missing_arms_from_diagnostics(ctx.diagnostic_messages) {
 		if missing.len > 0 {
-			loglib.info('[AddMissingMatchArms] available (from diagnostics): ${missing}')
 			if _ := match_expr.else_branch() {
 				return false
 			}
@@ -43,7 +40,6 @@ fn (_ &AddMissingMatchArmsIntention) is_available(ctx IntentionContext) bool {
 	}
 	// Slow path: infer enum type from PSI.
 	_ = missing_enum_arms(match_expr) or {
-		loglib.info('[AddMissingMatchArms] missing_enum_arms returned none')
 		return false
 	}
 	return true
@@ -145,29 +141,22 @@ fn find_nearest_match_from(file &psi.PsiFile, cursor_line int) ?psi.MatchExpress
 // declaration can't be found, or all variants are already covered.
 fn missing_enum_arms(match_expr psi.MatchExpression) ?[]string {
 	if _ := match_expr.else_branch() {
-		loglib.info('[AddMissingMatchArms] skipped: match has else branch')
 		return none
 	}
 
 	subject := match_expr.expression() or {
-		loglib.info('[AddMissingMatchArms] skipped: match has no condition child')
 		return none
 	}
 	subject_type := psi.infer_type(subject)
-	loglib.info('[AddMissingMatchArms] subject_type = ${subject_type.readable_name()} (subject text = ${subject.get_text()})')
 
 	if subject_type !is types.EnumType {
-		loglib.info('[AddMissingMatchArms] skipped: subject is not an enum type')
 		return none
 	}
 	enum_type := subject_type as types.EnumType
-	loglib.info('[AddMissingMatchArms] enum_type = ${enum_type.qualified_name()}')
 
 	enum_decl := find_enum_declaration(enum_type) or {
-		loglib.info('[AddMissingMatchArms] skipped: enum declaration not found for ${enum_type.qualified_name()}')
 		return none
 	}
-	loglib.info('[AddMissingMatchArms] found enum decl: ${enum_decl.name()}')
 
 	all_fields := enum_decl.fields()
 	mut all_names := []string{cap: all_fields.len}
@@ -176,14 +165,11 @@ fn missing_enum_arms(match_expr psi.MatchExpression) ?[]string {
 			all_names << f.name()
 		}
 	}
-	loglib.info('[AddMissingMatchArms] all_names = ${all_names}')
 	if all_names.len == 0 {
-		loglib.info('[AddMissingMatchArms] skipped: enum has no fields')
 		return none
 	}
 
 	covered := covered_arm_names(match_expr)
-	loglib.info('[AddMissingMatchArms] covered = ${covered.keys()}')
 
 	mut missing := []string{cap: all_names.len}
 	for name in all_names {
@@ -191,7 +177,6 @@ fn missing_enum_arms(match_expr psi.MatchExpression) ?[]string {
 			missing << name
 		}
 	}
-	loglib.info('[AddMissingMatchArms] missing = ${missing}')
 
 	return if missing.len == 0 { none } else { missing }
 }

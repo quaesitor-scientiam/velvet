@@ -3,6 +3,7 @@ module compiler
 import os
 import lsp
 import term
+import loglib
 import server.inspections
 import analyzer.psi
 
@@ -80,10 +81,21 @@ fn exec_compiler_diagnostics(compiler_path string, uri lsp.DocumentUri, project_
 
 	check_target := if is_script { filepath } else { project_root }
 
-	// Run the standard type-check pass.
-	check_res := os.execute('${compiler_path} -enable-globals -shared -check ${check_target}')
+	// Run the standard type-check pass with a hard timeout so that a hung
+	// v.exe does not block velvet's background thread indefinitely.
+	check_res := exec_compiler_with_timeout('${compiler_path} -enable-globals -shared -check ${check_target}')
+	if check_res.timed_out {
+		loglib.with_fields({
+			'target': check_target
+		}).warn('velvet: v -check timed out; orphaned v.exe processes were killed')
+	}
 	// Run `v vet` to catch extra warnings such as unused struct fields.
-	vet_res := os.execute('${compiler_path} vet ${check_target}')
+	vet_res := exec_compiler_with_timeout('${compiler_path} vet ${check_target}')
+	if vet_res.timed_out {
+		loglib.with_fields({
+			'target': check_target
+		}).warn('velvet: v vet timed out; orphaned v.exe processes were killed')
+	}
 
 	if check_res.exit_code == 0 && vet_res.exit_code == 0 {
 		return none

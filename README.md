@@ -203,6 +203,8 @@ Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unu
 
 Real V compiler errors, warnings, and notices; unused symbols tagged with `DiagnosticTag.unnecessary`, deprecated symbols with `DiagnosticTag.deprecated`.
 
+**Crash protection** — velvet wraps every `v -check`, `v vet`, and `v fmt` invocation in a hard timeout (30 s for compiler passes, 15 s for formatting). If a V compiler process hangs or crashes and leaves an orphaned `v.exe` behind, velvet kills the orphan, discards the result, and continues serving other requests without freezing the editor. The background diagnostic thread is also monitored by a watchdog goroutine; if a task runs longer than 60 seconds the worker is automatically restarted so the language server stays responsive even after a V compiler crash.
+
 **Incremental text sync** — velvet advertises `TextDocumentSyncKind.incremental` and applies
 per-keystroke diffs rather than receiving the entire file on every change. This significantly
 reduces memory churn and CPU load when editing large files.
@@ -278,7 +280,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.1
+# velvet version 0.3.2
 ```
 
 ---
@@ -303,18 +305,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.1
-[INFO] Latest release: 0.3.1
-[SUCCESS] velvet is up to date (0.3.1)
+[INFO] Local version: 0.3.2
+[INFO] Latest release: 0.3.2
+[SUCCESS] velvet is up to date (0.3.2)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.0
-[INFO] Latest release: 0.3.1
-[UPDATE] velvet 0.3.1 is available (you have 0.3.0)
+[INFO] Local version: 0.3.1
+[INFO] Latest release: 0.3.2
+[UPDATE] velvet 0.3.2 is available (you have 0.3.1)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
