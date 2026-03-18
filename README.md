@@ -276,7 +276,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.2.8
+# velvet version 0.2.9
 ```
 
 ---
@@ -301,18 +301,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.8
-[INFO] Latest release: 0.2.8
-[SUCCESS] velvet is up to date (0.2.8)
+[INFO] Local version: 0.2.9
+[INFO] Latest release: 0.2.9
+[SUCCESS] velvet is up to date (0.2.9)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.7
-[INFO] Latest release: 0.2.8
-[UPDATE] velvet 0.2.8 is available (you have 0.2.7)
+[INFO] Local version: 0.2.8
+[INFO] Latest release: 0.2.9
+[UPDATE] velvet 0.2.9 is available (you have 0.2.8)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -331,7 +331,15 @@ velvet is configured via a global or per-project TOML file.
 ~/.config/velvet/config.toml
 ```
 
-**Per-project config** — create a `.velvet/config.toml` file at your project root (velvet looks for this path automatically). Key settings:
+**Per-project config** — create a `.velvet/config.toml` file at your project root with:
+
+```sh
+velvet init
+```
+
+If a config already exists, `velvet init` will **refuse to overwrite it** and print its current contents so you can review and edit it manually. To start fresh, delete `.velvet/config.toml` first.
+
+Velvet looks for this path automatically. Key settings:
 
 ```toml
 # Path to your V installation (set this if velvet can't find V automatically)

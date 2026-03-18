@@ -10,6 +10,7 @@ import lsp
 import crypto.md5
 import analyzer.psi
 import analyzer.parser
+import bytes
 
 // BuiltIndexStatus describes the status of the built index.
 pub enum BuiltIndexStatus {
@@ -180,6 +181,9 @@ pub fn (mut i IndexingRoot) index() BuiltIndexStatus {
 
 pub fn (mut i IndexingRoot) index_file(path string, content string, mut p parser.Parser) !FileIndex {
 	last_modified := os.file_last_mod_unix(path)
+	// Compute CRC32 of the raw content bytes so that cache staleness can be
+	// detected even when mtime is unreliable (FAT32, network drives, Windows).
+	content_hash := bytes.crc32_sum(content.bytes())
 	res := p.parse_code(content)
 	psi_file := psi.new_psi_file(path, res.tree, content)
 	module_fqn := psi.module_qualified_name(psi_file, i.root)
@@ -187,6 +191,7 @@ pub fn (mut i IndexingRoot) index_file(path string, content string, mut p parser
 	mut cache := FileIndex{
 		kind:               i.kind
 		file_last_modified: last_modified
+		file_hash:          content_hash
 		sink:               &psi.StubIndexSink{
 			kind:      unsafe { psi.StubIndexLocationKind(u8(i.kind)) }
 			stub_list: unsafe { nil }
@@ -263,13 +268,42 @@ pub fn (mut i IndexingRoot) ensure_indexed() {
 	spawn fn [reindex_files_chan, mut i] () {
 		for filepath, datum in i.index.per_file.data {
 			last_modified := os.file_last_mod_unix(filepath)
-			if last_modified > datum.file_last_modified {
+			// Fast-path: if the timestamp has not advanced, assume the file is
+			// unchanged and skip the more expensive content-hash read.
+			if last_modified <= datum.file_last_modified {
+				continue
+			}
+			// Timestamp changed — read the file and compare the CRC32.
+			// This is the authoritative check on unreliable-mtime platforms
+			// (FAT32, network drives) where timestamps may jump without real
+			// content changes, or stay frozen after genuine edits.
+			content := os.read_file(filepath) or {
 				loglib.with_fields({
-					'uri': lsp.document_uri_from_path(filepath).str()
-				}).info('File was modified, reindexing')
+					'uri':   lsp.document_uri_from_path(filepath).str()
+					'error': err.str()
+				}).warn('Cannot read file for hash check; forcing reindex')
+				// If we cannot read the file, force a reindex so the index
+				// does not silently retain a stale entry.
 				i.index.per_file.data.delete(filepath)
 				reindex_files_chan <- filepath
+				continue
 			}
+			current_hash := bytes.crc32_sum(content.bytes())
+			if current_hash == datum.file_hash {
+				// Timestamp drifted but contents are identical — update the
+				// stored timestamp so we skip the hash read next time.
+				// V forbids direct field mutation on a map value that contains
+				// pointers; extract, update, and re-insert instead.
+				mut updated := datum
+				updated.file_last_modified = last_modified
+				i.index.per_file.data[filepath] = updated
+				continue
+			}
+			loglib.with_fields({
+				'uri': lsp.document_uri_from_path(filepath).str()
+			}).info('File content changed (hash mismatch), reindexing')
+			i.index.per_file.data.delete(filepath)
+			reindex_files_chan <- filepath
 		}
 
 		reindex_files_chan.close()

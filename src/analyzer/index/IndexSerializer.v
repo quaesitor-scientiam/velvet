@@ -24,6 +24,7 @@ pub fn (mut s IndexSerializer) serialize_file_indexes(indexes map[string]FileInd
 pub fn (mut s IndexSerializer) serialize_file_index(index FileIndex) {
 	s.s.write_u8(u8(index.kind))
 	s.s.write_i64(index.file_last_modified)
+	s.s.write_u32(index.file_hash)
 
 	s.serialize_stub_list(index.stub_list)
 	s.serialize_stub_index_sink(index.sink)

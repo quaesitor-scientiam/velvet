@@ -3,7 +3,6 @@ module main
 import cli
 import os
 import config
-import readline
 import term
 
 fn init_cmd(cmd cli.Command) ! {
@@ -23,15 +22,17 @@ fn init_cmd(cmd cli.Command) ! {
 
 	config_file := os.join_path(directory_for_config, config.analyzer_config_name)
 	if os.exists(config_file) {
-		warnln("Config file '${config_file}' already exists")
-		read_line := readline.read_line('Want to overwrite it? [y/N] ') or {
-			errorln('Cannot read line: ${err}')
-			'N'
-		}
-		overwrite := read_line.trim_space() == 'y'
-		if !overwrite {
-			return
-		}
+		// Refuse to overwrite silently; show the operator exactly what exists
+		// so they can make an informed decision about merging or deleting.
+		existing := os.read_file(config_file) or { '<could not read file: ${err}>' }
+		warnln("Config file '${config_file}' already exists. Refusing to overwrite.")
+		println('')
+		println('Existing config:')
+		println('----------------')
+		println(existing)
+		println('----------------')
+		println("To reinitialise, delete '${config_file}' and run 'velvet init' again.")
+		return
 	}
 
 	os.write_file(config_file, config.default) or {

@@ -48,6 +48,7 @@ pub fn (mut d IndexDeserializer) deserialize_file_indexes() map[string]FileIndex
 pub fn (mut d IndexDeserializer) deserialize_file_index() FileIndex {
 	kind := unsafe { IndexingRootKind(d.d.read_u8()) }
 	file_last_modified := d.d.read_i64()
+	file_hash := d.d.read_u32()
 
 	stub_list := d.deserialize_stub_list()
 	stub_index_sink := d.deserialize_stub_index_sink(stub_list, kind)
@@ -55,6 +56,7 @@ pub fn (mut d IndexDeserializer) deserialize_file_index() FileIndex {
 	return FileIndex{
 		kind:               kind
 		file_last_modified: file_last_modified
+		file_hash:          file_hash
 		stub_list:          stub_list
 		sink:               stub_index_sink
 	}

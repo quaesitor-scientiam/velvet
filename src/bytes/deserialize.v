@@ -54,3 +54,13 @@ pub fn (mut s Deserializer) read_u8() u8 {
 	s.index++
 	return s.data[index]
 }
+
+pub fn (mut s Deserializer) read_u32() u32 {
+	data := s.data[s.index..s.index + 4]
+	s.index += 4
+	mut res := u32(0)
+	for index, datum in data {
+		res |= u32(datum) << (8 * (3 - index))
+	}
+	return res
+}

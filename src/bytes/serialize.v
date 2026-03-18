@@ -33,3 +33,9 @@ pub fn (mut s Serializer) write_i64(data i64) {
 		s.data << u8(data >> (8 * (7 - i))) & 0xff
 	}
 }
+
+pub fn (mut s Serializer) write_u32(data u32) {
+	for i in 0 .. 4 {
+		s.data << u8(data >> (8 * (3 - i))) & 0xff
+	}
+}
