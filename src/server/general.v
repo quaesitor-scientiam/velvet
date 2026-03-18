@@ -45,6 +45,7 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.register_compiler_quick_fix(intentions.MakeMutableQuickFix{})
 	ls.register_compiler_quick_fix(intentions.ImportModuleQuickFix{})
 	ls.register_compiler_quick_fix(intentions.RemoveUnusedImportQuickFix{})
+	ls.register_compiler_quick_fix(intentions.AddMissingMatchArmsIntention{})
 
 	return lsp.InitializeResult{
 		capabilities: lsp.ServerCapabilities{

@@ -10,7 +10,15 @@ pub fn (mut ls LanguageServer) code_actions(params lsp.CodeActionParams) ?[]lsp.
 
 	mut actions := []lsp.CodeAction{}
 
-	ctx := intentions.IntentionContext.from(file.psi_file, params.range.start)
+	// Collect diagnostic messages from both the editor's request context and
+	// the server's stored reports so intentions always see the full picture
+	// regardless of whether the editor sends diagnostics inline.
+	stored_reports_for_ctx := ls.reporter.reports[uri] or { [] }
+	mut diag_messages := params.context.diagnostics.map(it.message)
+	for r in stored_reports_for_ctx {
+		diag_messages << r.message
+	}
+	ctx := intentions.IntentionContext.with_messages(file.psi_file, params.range.start, diag_messages)
 
 	for _, mut intention in ls.intentions {
 		if !intention.is_available(ctx) {

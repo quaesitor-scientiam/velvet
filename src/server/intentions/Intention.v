@@ -8,12 +8,24 @@ pub struct IntentionContext {
 	containing_file &psi.PsiFile
 	// position where this intention is available.
 	position lsp.Position
+	// diagnostic_messages collects the plain-text messages from both the
+	// editor's code-action context and the server's stored reports, so
+	// intentions can inspect them without depending on the concrete report type.
+	diagnostic_messages []string
 }
 
 pub fn IntentionContext.from(containing_file &psi.PsiFile, position lsp.Position) IntentionContext {
 	return IntentionContext{
 		containing_file: containing_file
 		position:        position
+	}
+}
+
+pub fn IntentionContext.with_messages(containing_file &psi.PsiFile, position lsp.Position, messages []string) IntentionContext {
+	return IntentionContext{
+		containing_file:     containing_file
+		position:            position
+		diagnostic_messages: messages
 	}
 }
 

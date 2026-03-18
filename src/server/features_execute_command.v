@@ -25,7 +25,14 @@ pub fn (mut ls LanguageServer) execute_command(params lsp.ExecuteCommandParams) 
 	file_uri := argument.file_uri
 	file := ls.get_file(file_uri)?
 	pos := argument.position
-	ctx := intentions.IntentionContext.from(file.psi_file, pos)
+	// Re-populate diagnostic messages so invoke() has the same information
+	// that is_available() had when the action was offered.
+	stored_reports := ls.reporter.reports[file_uri] or { [] }
+	mut diag_messages := []string{}
+	for r in stored_reports {
+		diag_messages << r.message
+	}
+	ctx := intentions.IntentionContext.with_messages(file.psi_file, pos, diag_messages)
 
 	if intention := ls.intentions[params.command] {
 		edits := intention.invoke(ctx) or { return }

@@ -193,6 +193,8 @@ Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unu
 
 **Implement interface** — when the cursor is on a struct declaration, scans all interfaces defined in the workspace and generates stub method bodies for every method the struct does not yet implement. Methods that the struct already satisfies (through `search.supers`) are skipped. If two unimplemented interfaces share a method name, only one stub is emitted. Each stub contains `// TODO: implement` and follows V naming conventions (single-letter receiver). Trigger: place the cursor on the struct name and invoke the light-bulb.
 
+**Add missing match arms** — when the cursor is anywhere inside (or immediately before) a `match` expression whose subject is an enum type, detects which enum variants are not yet covered and inserts stub arms with `// TODO: implement` bodies for each missing one. Suppressed when an `else` arm is already present. Triggered automatically by the V compiler's `match must be exhaustive` diagnostic. Example: a `match d { .north { ... } }` on a four-variant `Direction` enum will offer to insert `.south`, `.east`, and `.west` arms in one action.
+
 ### Code Lens
 
 *Currently not supported by Zed*. Inline annotations above `fn main()`, test functions, interface declarations, and struct declarations; shows run controls and implementation counts (see [Editor Support](#editor-support) for per-editor setup).
@@ -276,7 +278,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.2.9
+# velvet version 0.3.0
 ```
 
 ---
@@ -301,18 +303,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.9
-[INFO] Latest release: 0.2.9
-[SUCCESS] velvet is up to date (0.2.9)
+[INFO] Local version: 0.3.0
+[INFO] Latest release: 0.3.0
+[SUCCESS] velvet is up to date (0.3.0)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.8
-[INFO] Latest release: 0.2.9
-[UPDATE] velvet 0.2.9 is available (you have 0.2.8)
+[INFO] Local version: 0.2.9
+[INFO] Latest release: 0.3.0
+[UPDATE] velvet 0.3.0 is available (you have 0.2.9)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
