@@ -187,7 +187,7 @@ Read vs write access highlighted differently; updates on cursor move.
 
 Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unused Import.
 
-**Extract Variable** — replaces any selected expression with a fresh `name := expr` declaration inserted on the line above. Trigger: place the cursor on a compound expression and invoke the code-action light-bulb. The variable name is inferred from the expression where possible (e.g. `foo.bar()` → `bar`), otherwise `extracted` is used.
+**Extract Variable** — replaces any selected expression with a fresh `name := expr` declaration inserted on the line above. Trigger: place the cursor on a compound expression and invoke the code-action light-bulb. The variable name is inferred from the expression where possible (e.g. `foo.bar()` → `bar`), otherwise `extracted` is used. If the suggested name already exists as an identifier in the file, velvet automatically appends an incrementing number to avoid shadowing: `extracted`, `extracted2`, `extracted3`, and so on (the same applies to any inferred name such as `bar`, `bar2`, `bar3`, …).
 
 **Convert `if`/`else` to `match`** — converts an `if` / `else if` chain whose every branch compares the same subject expression with `==` into an idiomatic V `match` block. A trailing `else` branch is preserved as the `match else` arm. Trigger: place the cursor anywhere on the leading `if` keyword and invoke the light-bulb.
 
@@ -207,11 +207,11 @@ Real V compiler errors, warnings, and notices; unused symbols tagged with `Diagn
 per-keystroke diffs rather than receiving the entire file on every change. This significantly
 reduces memory churn and CPU load when editing large files.
 
-**PSI-based warnings** (velvet-native, configurable):
+**PSI-based warnings** (velvet-native):
 
-- **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored.
+- **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored. Disabled by default; can be enabled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
 
-Disabled by default; can be enabled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
+- **Interface compliance check** — warns at edit time when a struct has started implementing an interface (it already provides at least one required method) but is still missing others. The warning appears on the struct name and lists every missing method by name, for example: `struct 'Dog' partially implements 'Animal' but is missing: move`. Always enabled; no config flag needed. Structs with no methods at all are never flagged, preventing false positives from coincidental name matches.
 
 ---
 
@@ -278,7 +278,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.0
+# velvet version 0.3.1
 ```
 
 ---
@@ -303,18 +303,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.0
-[INFO] Latest release: 0.3.0
-[SUCCESS] velvet is up to date (0.3.0)
+[INFO] Local version: 0.3.1
+[INFO] Latest release: 0.3.1
+[SUCCESS] velvet is up to date (0.3.1)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.2.9
-[INFO] Latest release: 0.3.0
-[UPDATE] velvet 0.3.0 is available (you have 0.2.9)
+[INFO] Local version: 0.3.0
+[INFO] Latest release: 0.3.1
+[UPDATE] velvet 0.3.1 is available (you have 0.3.0)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
