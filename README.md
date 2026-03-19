@@ -318,7 +318,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.5
+# velvet version 0.3.6
 ```
 
 ---
@@ -343,18 +343,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.5
-[INFO] Latest release: 0.3.5
-[SUCCESS] velvet is up to date (0.3.5)
+[INFO] Local version: 0.3.6
+[INFO] Latest release: 0.3.6
+[SUCCESS] velvet is up to date (0.3.6)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.4
-[INFO] Latest release: 0.3.5
-[UPDATE] velvet 0.3.5 is available (you have 0.3.4)
+[INFO] Local version: 0.3.5
+[INFO] Latest release: 0.3.6
+[UPDATE] velvet 0.3.6 is available (you have 0.3.5)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -599,6 +599,8 @@ velvet is used in CLion through the **LSP4IJ** plugin alongside the intellij-v p
 The intellij-v plugin **must remain enabled** for syntax highlighting to work. JetBrains IDEs do not use LSP semantic tokens for base syntax coloring — they require a native lexer registered by a language plugin. velvet's semantic tokens are overlays that sit *on top* of the native highlighting; without the intellij-v plugin active, `.v` files render as plain un-styled text regardless of what velvet sends.
 
 The consequence is that both are active for every `.v` file at once, and some features will be duplicated (completion items, inlay hints, diagnostics). There is currently no per-feature opt-out in LSP4IJ that would suppress only velvet's features where intellij-v already covers them. This is a known limitation of running a native language plugin alongside an LSP client in JetBrains IDEs.
+
+Velvet suppresses LSP responses that would be actively misleading when used alongside the intellij-v plugin. Specifically, inlay hints, hover popups, and completion detail strings are omitted for any symbol whose type velvet cannot resolve — rather than showing the literal text `unknown`, velvet stays silent and lets the native plugin's annotation stand on its own.
 
 **Disabling semantic token/inlay hint duplication** — if you notice function names, type names, or other identifiers highlighted twice (once by the intellij-v lexer and once by velvet's semantic tokens), you can disable velvet's semantic tokens entirely while keeping all other LSP features (hover, completion, go-to-definition, diagnostics, code lens, etc.) fully active. Add the following to your per-project `.velvet/config.toml` or to your global `~/.config/velvet/config.toml`:
 

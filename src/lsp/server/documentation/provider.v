@@ -1,6 +1,7 @@
 module documentation
 
 import core.psi
+import core.psi.types
 import strings
 import os
 import core.loglib
@@ -331,8 +332,11 @@ fn (mut p Provider) const_documentation(element psi.ConstantDefinition) ? {
 	}
 	p.sb.write_string('const ')
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	const_type := element.get_type()
+	if !(const_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(const_type.readable_name())
+	}
 	p.sb.write_string(' = ')
 	if value := element.expression() {
 		p.sb.write_string(value.get_text())
@@ -356,8 +360,11 @@ fn (mut p Provider) variable_documentation(element psi.VarDefinition) ? {
 		p.sb.write_string(' ')
 	}
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	var_type := element.get_type()
+	if !(var_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(var_type.readable_name())
+	}
 	p.sb.write_string('\n')
 	p.sb.write_string('```')
 }
@@ -367,8 +374,11 @@ fn (mut p Provider) global_variable_documentation(element psi.GlobalVarDefinitio
 	p.sb.write_string('```v\n')
 	p.sb.write_string('__global ')
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	global_type := element.get_type()
+	if !(global_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(global_type.readable_name())
+	}
 	p.sb.write_string('\n')
 	p.sb.write_string('```')
 }
@@ -381,8 +391,11 @@ fn (mut p Provider) parameter_documentation(element psi.ParameterDeclaration) ? 
 		p.sb.write_string(' ')
 	}
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	param_type := element.get_type()
+	if !(param_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(param_type.readable_name())
+	}
 	p.sb.write_string('\n')
 	p.sb.write_string('```')
 }
@@ -407,8 +420,11 @@ fn (mut p Provider) field_documentation(element psi.FieldDeclaration) ? {
 	}
 
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	field_type := element.get_type()
+	if !(field_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(field_type.readable_name())
+	}
 	p.sb.write_string('\n')
 	p.sb.write_string('```')
 	p.write_separator()
@@ -460,8 +476,11 @@ fn (mut p Provider) receiver_documentation(element psi.Receiver) ? {
 		p.sb.write_string(' ')
 	}
 	p.sb.write_string(element.name())
-	p.sb.write_string(' ')
-	p.sb.write_string(element.get_type().readable_name())
+	recv_type := element.get_type()
+	if !(recv_type is types.UnknownType) {
+		p.sb.write_string(' ')
+		p.sb.write_string(recv_type.readable_name())
+	}
 	p.sb.write_string('\n')
 	p.sb.write_string('```')
 }

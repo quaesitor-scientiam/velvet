@@ -74,6 +74,14 @@ pub fn (mut v InlayHintsVisitor) process_node(node psi.AstNode, containing_file 
 				return
 			}
 
+			typ := element.get_type()
+			// Don't emit a hint when the type is unknown — it would show
+			// ": unknown" which is noise, especially in CLion where the
+			// native intellij-v plugin already provides its own annotations.
+			if typ is types.UnknownType {
+				return
+			}
+
 			range := element.identifier_text_range()
 
 			v.result << lsp.InlayHint{
@@ -81,7 +89,7 @@ pub fn (mut v InlayHintsVisitor) process_node(node psi.AstNode, containing_file 
 					line:      range.line
 					character: range.end_column
 				}
-				label:    ': ' + element.get_type().readable_name()
+				label:    ': ' + typ.readable_name()
 				kind:     .type_
 			}
 		}
@@ -91,6 +99,12 @@ pub fn (mut v InlayHintsVisitor) process_node(node psi.AstNode, containing_file 
 		def := psi.node_to_var_definition(node, containing_file, none)
 		if !isnil(def) && def.name() != '_' {
 			typ := def.get_type()
+			// Don't emit a hint when the type is unknown — it would show
+			// ": unknown" which is noise, especially in CLion where the
+			// native intellij-v plugin already provides its own annotations.
+			if typ is types.UnknownType {
+				return
+			}
 			range := def.text_range()
 
 			v.result << lsp.InlayHint{

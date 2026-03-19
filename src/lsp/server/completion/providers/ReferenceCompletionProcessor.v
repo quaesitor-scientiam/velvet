@@ -52,12 +52,14 @@ fn (mut c ReferenceCompletionProcessor) execute(element psi.PsiElement) bool {
 	}
 
 	if element is psi.VarDefinition {
+		var_t := element.get_type()
+		var_type_str := if !(var_t is psi_types.UnknownType) { var_t.readable_name() } else { '' }
 		c.add_item(
 			label:              name
 			kind:               .variable
-			detail:             element.get_type().readable_name()
+			detail:             var_type_str
 			label_details:      lsp.CompletionItemLabelDetails{
-				description: element.get_type().readable_name()
+				description: var_type_str
 			}
 			documentation:      ''
 			insert_text:        name
@@ -67,12 +69,14 @@ fn (mut c ReferenceCompletionProcessor) execute(element psi.PsiElement) bool {
 	}
 
 	if element is psi.ParameterDeclaration {
+		param_t := element.get_type()
+		param_type_str := if !(param_t is psi_types.UnknownType) { param_t.readable_name() } else { '' }
 		c.add_item(
 			label:              name
 			kind:               .variable
-			detail:             element.get_type().readable_name()
+			detail:             param_type_str
 			label_details:      lsp.CompletionItemLabelDetails{
-				description: element.get_type().readable_name()
+				description: param_type_str
 			}
 			documentation:      ''
 			insert_text:        name
@@ -82,12 +86,14 @@ fn (mut c ReferenceCompletionProcessor) execute(element psi.PsiElement) bool {
 	}
 
 	if element is psi.Receiver {
+		recv_t := element.get_type()
+		recv_type_str := if !(recv_t is psi_types.UnknownType) { recv_t.readable_name() } else { '' }
 		c.add_item(
 			label:              element.name()
 			kind:               .variable
-			detail:             element.get_type().readable_name()
+			detail:             recv_type_str
 			label_details:      lsp.CompletionItemLabelDetails{
-				description: element.get_type().readable_name()
+				description: recv_type_str
 			}
 			documentation:      ''
 			insert_text:        element.name()
@@ -257,12 +263,14 @@ fn (mut c ReferenceCompletionProcessor) execute(element psi.PsiElement) bool {
 	}
 
 	if element is psi.ConstantDefinition {
+		const_t := element.get_type()
+		const_type_str := if !(const_t is psi_types.UnknownType) { const_t.readable_name() } else { '' }
 		c.add_item(
 			label:              element.name()
 			kind:               .constant
-			detail:             element.get_type().readable_name()
+			detail:             const_type_str
 			label_details:      lsp.CompletionItemLabelDetails{
-				description: element.get_type().readable_name()
+				description: const_type_str
 			}
 			documentation:      element.doc_comment()
 			insert_text:        element.name()
@@ -293,12 +301,13 @@ fn (mut c ReferenceCompletionProcessor) execute(element psi.PsiElement) bool {
 			element.name()
 		}
 
+		field_type_str := if !(display_type is psi_types.UnknownType) { display_type.readable_name() } else { '' }
 		c.add_item(
 			label:              element.name()
 			kind:               .field
-			detail:             display_type.readable_name()
+			detail:             field_type_str
 			label_details:      lsp.CompletionItemLabelDetails{
-				description: display_type.readable_name()
+				description: field_type_str
 			}
 			documentation:      element.doc_comment()
 			insert_text:        insert_text
