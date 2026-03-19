@@ -150,8 +150,7 @@ pub fn (mut i IndexingRoot) index() BuiltIndexStatus {
 	cache_chan := chan FileIndex{cap: 1000}
 
 	spawn fn [mut i, file_chan] () {
-		path := i.root
-		os.walk(path, fn [mut i, file_chan] (path string) {
+		walk_follow_links(i.root, fn [mut i, file_chan] (path string) {
 			if i.need_index(path) {
 				file_chan <- path
 			}
@@ -407,4 +406,33 @@ pub fn (mut i IndexingRoot) remove_file(path string) !FileIndex {
 
 pub fn (i &IndexingRoot) contains(path string) bool {
 	return path.starts_with(i.root)
+}
+
+// walk_follow_links is like os.walk but follows symlinks and junctions.
+fn walk_follow_links(root string, f fn (string)) {
+	if root == '' {
+		return
+	}
+	if !os.is_dir(root) {
+		return
+	}
+	mut remaining := []string{cap: 1000}
+	clean := root.trim_right(os.path_separator)
+	$if windows {
+		remaining << clean.replace('/', '\\')
+	} $else {
+		remaining << clean
+	}
+	for remaining.len > 0 {
+		cpath := remaining.pop()
+		// Use is_dir which follows symlinks, unlike os.walk which checks is_link first.
+		if os.is_dir(cpath) {
+			mut files := os.ls(cpath) or { continue }
+			for idx := files.len - 1; idx >= 0; idx-- {
+				remaining << cpath + os.path_separator + files[idx]
+			}
+		} else {
+			f(cpath)
+		}
+	}
 }

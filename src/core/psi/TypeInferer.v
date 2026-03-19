@@ -21,7 +21,11 @@ pub fn (t &TypeInferer) infer_type(elem ?PsiElement) types.Type {
 	}
 
 	typ := t.infer_type_impl(elem)
-	type_cache.put(element, typ)
+	// Don't cache UnknownType — it may be a transient failure (e.g. module
+	// not yet indexed) and caching it would prevent correct results later.
+	if typ !is types.UnknownType {
+		type_cache.put(element, typ)
+	}
 	return typ
 }
 
@@ -38,7 +42,7 @@ pub fn (t &TypeInferer) infer_type_impl(elem ?PsiElement) types.Type {
 			return t.infer_type(element.first_child())
 		}
 		.as_type_cast_expression {
-			return t.infer_type(element.last_child())
+			return t.convert_type(element.last_child(), mut visited)
 		}
 		.spawn_expression, .go_expression {
 			return types.new_thread_type(t.infer_type(element.last_child()))
@@ -163,7 +167,14 @@ pub fn (t &TypeInferer) infer_binary_expression_type(element BinaryExpression) t
 		'+', '-', '|', '^', '&', '*', '/' {
 			left := element.left() or { return types.unknown_type }
 			if left.node().type_name != .literal {
-				return t.infer_type(left)
+				left_type := t.infer_type(left)
+				if left_type !is types.UnknownType {
+					return left_type
+				}
+				// Left returned unknown — fall back to the right operand so
+				// that e.g. `unknown_var + "hello"` still infers to string.
+				right := element.right() or { return types.unknown_type }
+				return t.infer_type(right)
 			}
 			right := element.right() or { return types.unknown_type }
 			return t.infer_type(right)
@@ -497,8 +508,10 @@ pub fn (t &TypeInferer) infer_call_expr_type(element CallExpression) types.Type 
 
 	if resolved := element.resolve() {
 		expr_type := t.infer_type(resolved)
+
 		if expr_type is types.FunctionType {
 			result_type := expr_type.result
+
 			if types.is_generic(result_type) {
 				if resolved is GenericParametersOwner {
 					return GenericTypeInferer{}.infer_generic_call(element, resolved,

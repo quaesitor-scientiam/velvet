@@ -166,6 +166,11 @@ pub fn (mut ls LanguageServer) initialized(mut wr ResponseWriter) {
 
 	ls.indexing_mng.setup_stub_indexes()
 
+	// Clear type and resolve caches after indexing completes so that any
+	// UnknownType results computed during partial indexing are discarded.
+	type_cache.clear()
+	resolve_cache.clear()
+
 	work.end('Indexing finished')
 
 	ls.client.send_server_status(health: 'ok', quiescent: true)

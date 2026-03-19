@@ -412,22 +412,6 @@ pub fn (r &SubResolver) process_unqualified_resolve(mut processor PsiScopeProces
 		return false
 	}
 
-	builtin_elements := stubs_index.get_all_declarations_from_module('builtin', r.for_types)
-	for element in builtin_elements {
-		if !processor.execute(element) {
-			return false
-		}
-	}
-
-	if r.for_types {
-		stubs_elements := stubs_index.get_all_declarations_from_module('stubs', r.for_types)
-		for element in stubs_elements {
-			if !processor.execute(element) {
-				return false
-			}
-		}
-	}
-
 	module_name := if file := r.containing_file {
 		stubs_index.get_module_qualified_name(file.path)
 	} else {
@@ -494,6 +478,24 @@ pub fn (r &SubResolver) process_unqualified_resolve(mut processor PsiScopeProces
 	}
 	if !r.process_module_clause(mut processor) {
 		return false
+	}
+
+	// Resolve builtin and stubs modules last so that same-named types in the
+	// current module take priority (e.g. toml.Any over stubs.Any).
+	builtin_elements := stubs_index.get_all_declarations_from_module('builtin', r.for_types)
+	for bi_elem in builtin_elements {
+		if !processor.execute(bi_elem) {
+			return false
+		}
+	}
+
+	if r.for_types {
+		stubs_elements := stubs_index.get_all_declarations_from_module('stubs', r.for_types)
+		for st_elem in stubs_elements {
+			if !processor.execute(st_elem) {
+				return false
+			}
+		}
 	}
 
 	return true
