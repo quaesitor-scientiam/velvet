@@ -7,7 +7,7 @@ import os
 import cli
 import term
 import time
-import src.metadata
+import src.core.metadata
 
 const vexe = @VEXE
 const bin_path = './bin/velvet' + $if windows { '.exe' } $else { '' }
@@ -56,7 +56,7 @@ fn detect_build_os() {
 }
 
 fn (m ReleaseMode) compile_cmd() string {
-	base_build_cmd := '${os.quoted_path(@VEXE)} ${os.quoted_path(@VMODROOT)} -o ${quoted_path(bin_path)} -no-parallel'
+	base_build_cmd := '${os.quoted_path(@VEXE)} ${os.quoted_path(@VMODROOT + '/src/cli')} -o ${quoted_path(bin_path)} -no-parallel'
 	cc := if v := os.getenv_opt('CC') {
 		'-cc ${v}'
 	} else {

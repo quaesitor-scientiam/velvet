@@ -1,11 +1,43 @@
 # velvet
 
-**V Enhanced Language and Tooling** — a maintained fork of [vlang/v-analyzer](https://github.com/vlang/v-analyzer), renamed to reflect the scope of changes diverged from upstream. Created to power the [V Enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced) Zed extension.
+**V Enhanced Language and Tooling** — an editor-agnostic language platform for the V programming language, exposing a full Language Server Protocol implementation. A maintained hard fork of [vlang/v-analyzer](https://github.com/vlang/v-analyzer) with significant bug fixes, feature additions, and architectural improvements. Zed, Neovim, and CLion are all first-class clients.
+
+---
+
+## Architecture
+
+Velvet is designed in layers. Intelligence flows downward; editor integration flows upward. No layer may import from a layer above it.
+
+```txt
+Layer 1 — Core Engine       src/core/
+  PSI, type inference, symbol resolution, indexing, diagnostics logic.
+  Pure library. No LSP, no editors, no JSON-RPC.
+
+Layer 2 — Workspace         src/workspace/
+  Project root resolution, toolchain detection, build flags,
+  compiler process management, caching strategies.
+  This is where CLion compatibility and multi-root support lives.
+
+Layer 3 — LSP Adapter       src/lsp/
+  Translates LSP ↔ core engine. Stateless. No business logic.
+  If it's not in the LSP spec, it doesn't belong here.
+
+Layer 4 — CLI               src/cli/
+  Entry point and sub-commands (up, init, check-updates, clear-cache).
+
+Layer 5 — Editor Extensions (separate repositories)
+  zed-v / v-enhanced  — launches LSP, registers language, Zed UI affordances.
+  Neovim              — standard LSP client configuration.
+  CLion               — via LSP4IJ plugin.
+```
+
+**Key rule:** All intelligence flows downward. Editors → LSP → Workspace → Core. Core never imports LSP or editor packages.
 
 ---
 
 ## Table of Contents
 
+- [Architecture](#architecture)
 - [Features](#features)
 - [Building from Source](#building-from-source)
 - [Installation](#installation)
@@ -280,7 +312,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.2
+# velvet version 0.3.3
 ```
 
 ---
@@ -305,18 +337,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.2
-[INFO] Latest release: 0.3.2
-[SUCCESS] velvet is up to date (0.3.2)
+[INFO] Local version: 0.3.3
+[INFO] Latest release: 0.3.3
+[SUCCESS] velvet is up to date (0.3.3)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.1
-[INFO] Latest release: 0.3.2
-[UPDATE] velvet 0.3.2 is available (you have 0.3.1)
+[INFO] Local version: 0.3.2
+[INFO] Latest release: 0.3.3
+[UPDATE] velvet 0.3.3 is available (you have 0.3.2)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -719,7 +751,7 @@ Run `:checkhealth vim.lsp` **with a `.v` file open**. If you run it without a V 
 
 ## Relationship to Upstream
 
-velvet diverges from [vlang/v-analyzer](https://github.com/vlang/v-analyzer) with bug fixes and feature additions that have not been merged upstream. No changes have been made to the `jsonrpc` or `lsp` modules. The Jupyter kernel lives in the V Enhanced Zed extension repository and is not part of this project.
+Velvet diverges from [vlang/v-analyzer](https://github.com/vlang/v-analyzer) with bug fixes, feature additions, and architectural improvements that have not been merged upstream. The core `jsonrpc` and `lsp` protocol modules are unchanged. Velvet is editor-agnostic — Zed, Neovim, and CLion are all supported as equal clients. Editor-specific integration lives in separate repositories; see [Editor Support](#editor-support) above.
 
 ---
 
