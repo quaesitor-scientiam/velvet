@@ -1,0 +1,84 @@
+module server
+
+import lsp
+import json
+import lsp.server.intentions
+
+pub fn (mut ls LanguageServer) code_actions(params lsp.CodeActionParams) ?[]lsp.CodeAction {
+	uri := params.text_document.uri.normalize()
+	file := ls.get_file(uri)?
+
+	mut actions := []lsp.CodeAction{}
+
+	// Collect diagnostic messages from both the editor's request context and
+	// the server's stored reports so intentions always see the full picture
+	// regardless of whether the editor sends diagnostics inline.
+	stored_reports_for_ctx := ls.reporter.reports[uri] or { [] }
+	mut diag_messages := params.context.diagnostics.map(it.message)
+	for r in stored_reports_for_ctx {
+		diag_messages << r.message
+	}
+	ctx := intentions.IntentionContext.with_messages(file.psi_file, params.range.start, diag_messages)
+
+	for _, mut intention in ls.intentions {
+		if !intention.is_available(ctx) {
+			continue
+		}
+
+		actions << lsp.CodeAction{
+			title:   intention.name
+			kind:    lsp.refactor
+			command: lsp.Command{
+				title:     intention.name
+				command:   intention.id
+				arguments: [
+					json.encode(IntentionData{
+						file_uri: uri
+						position: params.range.start
+					}),
+				]
+			}
+		}
+	}
+
+	// Build a combined list of diagnostic messages to check against.
+	// Zed (and some other editors) send an empty diagnostics array in the
+	// codeAction context even when diagnostics exist for the file, so we
+	// fall back to the reports we already published for this URI.
+	stored_reports := ls.reporter.reports[uri] or { [] }
+	has_context_diag := params.context.diagnostics.len > 0
+
+	for _, mut intention in ls.compiler_quick_fixes {
+		if !intention.is_available(ctx) {
+			continue
+		}
+
+		// Check the diagnostics Zed sent with the request first; if none were
+		// sent, fall back to the stored reports for this file.
+		matched := if has_context_diag {
+			params.context.diagnostics.any(intention.is_matched_message(it.message))
+		} else {
+			stored_reports.any(intention.is_matched_message(it.message))
+		}
+		if !matched {
+			continue
+		}
+
+		actions << lsp.CodeAction{
+			title:   intention.name
+			kind:    lsp.quick_fix
+			command: lsp.Command{
+				title:     intention.name
+				command:   intention.id
+				arguments: [
+					json.encode(IntentionData{
+						file_uri: uri
+						position: params.range.start
+					}),
+				]
+			}
+		}
+	}
+
+	return actions
+}

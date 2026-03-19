@@ -1,6 +1,6 @@
 # velvet
 
-**V Enhanced Language and Tooling** — an editor-agnostic language platform for the V programming language, exposing a full Language Server Protocol implementation. A maintained fork of [vlang/v-analyzer](https://github.com/vlang/v-analyzer) with significant bug fixes, feature additions, and architectural improvements. Zed, Neovim, and CLion are all first-class clients.
+**V Enhanced Language and Tooling** — an editor-agnostic language platform for the V programming language, exposing a full Language Server Protocol implementation. A maintained hard fork of [vlang/v-analyzer](https://github.com/vlang/v-analyzer) with significant bug fixes, feature additions, and architectural improvements. Zed, Neovim, and CLion are all first-class clients.
 
 ---
 
@@ -9,20 +9,23 @@
 Velvet is designed in layers. Intelligence flows downward; editor integration flows upward. No layer may import from a layer above it.
 
 ```txt
-Layer 1 — Core Engine       src/analyzer/
+Layer 1 — Core Engine       src/core/
   PSI, type inference, symbol resolution, indexing, diagnostics logic.
   Pure library. No LSP, no editors, no JSON-RPC.
 
-Layer 2 — LSP Adapter       src/lsp/  +  src/server/
-  Translates LSP ↔ core engine. Stateless. No business logic.
-  If it's not in the LSP spec, it doesn't belong here.
-
-Layer 3 — Workspace         src/server/workspace/
+Layer 2 — Workspace         src/workspace/
   Project root resolution, toolchain detection, build flags,
   compiler process management, caching strategies.
   This is where CLion compatibility and multi-root support lives.
 
-Layer 4 — Editor Extensions (separate repositories)
+Layer 3 — LSP Adapter       src/lsp/
+  Translates LSP ↔ core engine. Stateless. No business logic.
+  If it's not in the LSP spec, it doesn't belong here.
+
+Layer 4 — CLI               src/cli/
+  Entry point and sub-commands (up, init, check-updates, clear-cache).
+
+Layer 5 — Editor Extensions (separate repositories)
   zed-v / v-enhanced  — launches LSP, registers language, Zed UI affordances.
   Neovim              — standard LSP client configuration.
   CLion               — via LSP4IJ plugin.
