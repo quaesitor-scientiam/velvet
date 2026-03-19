@@ -271,6 +271,8 @@ git submodule update --init --recursive
 
 This initializes both `tree_sitter_v` (the V grammar) and the nested `tree_sitter_v/bindings/core` submodule (the tree-sitter C runtime). **Omitting `--recursive` is the most common cause of build failures** (`tree_sitter/api.h` not found).
 
+**On NixOS or inside a Nix derivation**, the build system automatically detects the Nix environment (via `/etc/NIXOS` or the `NIX_BUILD_TOP` environment variable) and disables the `-static` linker flag, which is incompatible with NixOS's dynamic linking model. You can build velvet normally with `v run build.vsh release` — no special flags are needed. If you are packaging velvet as a Nix derivation, use the standard `nix build` workflow; velvet will detect the derivation sandbox automatically.
+
 **On Windows, use GCC.** TCC can run into issues with some generated C code.
 
 Update V to the latest version first:
@@ -312,7 +314,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.3
+# velvet version 0.3.4
 ```
 
 ---
@@ -337,18 +339,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.3
-[INFO] Latest release: 0.3.3
-[SUCCESS] velvet is up to date (0.3.3)
+[INFO] Local version: 0.3.4
+[INFO] Latest release: 0.3.4
+[SUCCESS] velvet is up to date (0.3.4)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.2
-[INFO] Latest release: 0.3.3
-[UPDATE] velvet 0.3.3 is available (you have 0.3.2)
+[INFO] Local version: 0.3.3
+[INFO] Latest release: 0.3.4
+[UPDATE] velvet 0.3.4 is available (you have 0.3.3)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release

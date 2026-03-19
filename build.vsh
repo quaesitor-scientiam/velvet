@@ -17,7 +17,10 @@ const build_datetime = build_time.format_ss()
 
 const gcheck = term.bold(term.green('✓'))
 const ynote = term.bold(term.gray('ⓘ '))
-const is_nixos = os.exists('/etc/NIXOS')
+// is_nixos is true when running on a NixOS host OR when building inside a Nix
+// derivation sandbox. The sandbox has NIX_BUILD_TOP set but may not have
+// /etc/NIXOS (e.g. when cross-compiling or building on a non-NixOS Nix host).
+const is_nixos = os.exists('/etc/NIXOS') || os.getenv('NIX_BUILD_TOP') != ''
 
 enum ReleaseMode {
 	release
