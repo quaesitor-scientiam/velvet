@@ -195,6 +195,8 @@ Via `v fmt`; always idiomatic, handles generics, attributes, and C interop.
 
 Active parameter highlighted as you type; retriggered on `,` and ` `.
 
+**Struct literal signature help** — typing `StructName{` or placing the cursor inside a struct literal triggers a persistent "remaining fields" popup showing every field that has not yet been assigned, with its type. As you fill in fields, they disappear from the hint. The field under the cursor is highlighted as the active parameter, matching the UX of Rust-analyzer's struct completions. Triggered by `{` in addition to the existing `(` and `,` triggers.
+
 ### Folding Ranges
 
 Function bodies, struct/interface/enum bodies, `if`/`else`, `for`, `match`, all `{}` blocks.
@@ -229,6 +231,8 @@ Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unu
 
 **Implement interface** — when the cursor is on a struct declaration, scans all interfaces defined in the workspace and generates stub method bodies for every method the struct does not yet implement. Methods that the struct already satisfies (through `search.supers`) are skipped. If two unimplemented interfaces share a method name, only one stub is emitted. Each stub contains `// TODO: implement` and follows V naming conventions (single-letter receiver). Trigger: place the cursor on the struct name and invoke the light-bulb.
 
+**Inline Variable** — the inverse of Extract Variable. Place the cursor on any `x := <expr>` declaration and invoke the light-bulb; velvet replaces every reference to `x` in the enclosing block with the original RHS expression and removes the declaration line. Only available when the variable is referenced at least once (a zero-reference variable is dead and covered by the unused-variable warning instead). If the RHS has side effects and is referenced more than once, the expression will be evaluated multiple times — this is the standard trade-off for inline-variable refactoring.
+
 **Add missing match arms** — when the cursor is anywhere inside (or immediately before) a `match` expression whose subject is an enum type, detects which enum variants are not yet covered and inserts stub arms with `// TODO: implement` bodies for each missing one. Suppressed when an `else` arm is already present. Triggered automatically by the V compiler's `match must be exhaustive` diagnostic. Example: a `match d { .north { ... } }` on a four-variant `Direction` enum will offer to insert `.south`, `.east`, and `.west` arms in one action.
 
 ### Code Lens
@@ -247,7 +251,13 @@ reduces memory churn and CPU load when editing large files.
 
 **PSI-based warnings** (velvet-native):
 
-- **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored. Disabled by default; can be enabled via `config.toml` or `initializationOptions` (see 'Feature Toggles' in README for [v-enhanced](https://github.com/DaZhi-the-Revelator/zed-v-enhanced)).
+- **Unused parameter** — warns when a function or method parameter is declared but never referenced in the body. Parameters prefixed with `_` and parameters in `test_*` functions are silently ignored. Disabled by default; enable via `enable_unused_parameter_warning = true` in `[inspections]`.
+
+- **Unused variable** — warns in real time when a local variable declared with `:=` is never referenced after its declaration. Variables prefixed with `_` and variables in `test_*` functions are excluded. Enabled by default; disable via `enable_unused_variable_warning = false` in `[inspections]`. Because this is PSI-based, it appears instantly as you type — no compiler round-trip needed.
+
+- **Unused import** — warns in real time when a module is imported but no unqualified reference to `module.symbol` appears anywhere in the file. Selective imports (`import os { getenv }`) are excluded from tracking because they expose individual symbols rather than a module qualifier. Enabled by default; disable via `enable_unused_import_warning = false` in `[inspections]`.
+
+- **Dead / unreachable code** — flags statements that follow an unconditional transfer of control (`return`, `break`, `continue`, `goto`, or a call to `panic()`/`exit()`) in the same block. Unreachable statements are rendered with `DiagnosticTag.unnecessary` (greyed-out in most editors). Always enabled; no config flag. This is something V's compiler does not warn about, making velvet visibly smarter than a raw compiler pass.
 
 - **Interface compliance check** — warns at edit time when a struct has started implementing an interface (it already provides at least one required method) but is still missing others. The warning appears on the struct name and lists every missing method by name, for example: `struct 'Dog' partially implements 'Animal' but is missing: move`. Always enabled; no config flag needed. Structs with no methods at all are never flagged, preventing false positives from coincidental name matches.
 
@@ -318,7 +328,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.6
+# velvet version 0.3.7
 ```
 
 ---
@@ -343,18 +353,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.6
-[INFO] Latest release: 0.3.6
-[SUCCESS] velvet is up to date (0.3.6)
+[INFO] Local version: 0.3.7
+[INFO] Latest release: 0.3.7
+[SUCCESS] velvet is up to date (0.3.7)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.5
-[INFO] Latest release: 0.3.6
-[UPDATE] velvet 0.3.6 is available (you have 0.3.5)
+[INFO] Local version: 0.3.6
+[INFO] Latest release: 0.3.7
+[UPDATE] velvet 0.3.7 is available (you have 0.3.6)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -418,6 +428,12 @@ enable_run_tests_lens = true
 # Parameters prefixed with `_` and test_* functions are excluded.
 # Disabled by default. Set to true to enable.
 enable_unused_parameter_warning = false
+# Warn in real-time when a local variable is declared but never used.
+# Enabled by default.
+enable_unused_variable_warning = true
+# Warn in real-time when an import is never referenced.
+# Enabled by default.
+enable_unused_import_warning = true
 ```
 
 > **Editor override:** All of the above settings can also be supplied at runtime via the LSP `initializationOptions` field — no config file required. Editors like Zed send these automatically from `settings.json`. Values from `initializationOptions` take precedence over the TOML file.

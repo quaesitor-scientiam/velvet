@@ -34,6 +34,12 @@ pub mut:
 pub struct InspectionsConfig {
 pub mut:
 	enable_unused_parameter_warning bool
+	// PSI-based real-time inspection for unused local variables (`:=` declarations).
+	// When enabled, velvet reports unused variables without waiting for a compiler pass.
+	enable_unused_variable_warning  bool = true
+	// PSI-based real-time inspection for unused imports.
+	// When enabled, velvet reports unused imports without waiting for a compiler pass.
+	enable_unused_import_warning    bool = true
 }
 
 pub struct EditorConfig {
@@ -171,11 +177,26 @@ pub fn from_toml(root string, path string, content string) !EditorConfig {
 	}
 
 	inspections_table := res.value('inspections')
+
 	enable_unused_param := inspections_table.value('enable_unused_parameter_warning')
 	econfig.inspections.enable_unused_parameter_warning = if enable_unused_param is toml.Null {
 		false // default to false
 	} else {
 		enable_unused_param.bool()
+	}
+
+	enable_unused_var := inspections_table.value('enable_unused_variable_warning')
+	econfig.inspections.enable_unused_variable_warning = if enable_unused_var is toml.Null {
+		true // default to true
+	} else {
+		enable_unused_var.bool()
+	}
+
+	enable_unused_import := inspections_table.value('enable_unused_import_warning')
+	econfig.inspections.enable_unused_import_warning = if enable_unused_import is toml.Null {
+		true // default to true
+	} else {
+		enable_unused_import.bool()
 	}
 
 	return econfig

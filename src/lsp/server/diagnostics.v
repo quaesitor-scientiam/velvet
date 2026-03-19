@@ -50,6 +50,18 @@ fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_r
 			!it.message.starts_with("unused parameter '")
 		)
 	}
+	// Strip compiler unused-variable/import warnings when the PSI inspection
+	// will handle them instead (avoids duplicates).
+	if !cfg.enable_unused_variable_warning {
+		compiler_reports = compiler_reports.filter(
+			!it.message.starts_with("unused variable '")
+		)
+	}
+	if !cfg.enable_unused_import_warning {
+		compiler_reports = compiler_reports.filter(
+			!it.message.starts_with("unused import '") && !it.message.starts_with('module ')
+		)
+	}
 	d.reports[uri] = compiler_reports
 
 	// PSI-based inspections only run when a live file is open.
@@ -61,6 +73,20 @@ fn (mut d DiagnosticReporter) run_all_inspections(uri lsp.DocumentUri, project_r
 		mut insp := psi_inspections.UnusedParameterInspection{}
 		d.reports[uri] << insp.process(file.psi_file)
 	}
+
+	if cfg.enable_unused_variable_warning {
+		mut uv := psi_inspections.UnusedVariableInspection{}
+		d.reports[uri] << uv.process(file.psi_file)
+	}
+
+	if cfg.enable_unused_import_warning {
+		mut ui := psi_inspections.UnusedImportInspection{}
+		d.reports[uri] << ui.process(file.psi_file)
+	}
+
+	// Dead-code inspection — always enabled (catches unreachable statements).
+	mut dc := psi_inspections.DeadCodeInspection{}
+	d.reports[uri] << dc.process(file.psi_file)
 
 	// Interface compliance check — always enabled (no config flag needed).
 	mut iface_insp := psi_inspections.InterfaceComplianceInspection{}
@@ -81,9 +107,10 @@ fn (mut d DiagnosticReporter) publish(mut wr ResponseWriter, uri lsp.DocumentUri
 
 fn (_ &DiagnosticReporter) convert_report(report inspections.Report) lsp.Diagnostic {
 	possibly_unused := report.message.starts_with('unused')
+	possibly_unreachable := report.message.starts_with('unreachable')
 	possibly_deprecated := report.message.contains('deprecated')
 	mut tags := []lsp.DiagnosticTag{}
-	if possibly_unused {
+	if possibly_unused || possibly_unreachable {
 		tags << lsp.DiagnosticTag.unnecessary
 	}
 	if possibly_deprecated {
@@ -97,7 +124,7 @@ fn (_ &DiagnosticReporter) convert_report(report inspections.Report) lsp.Diagnos
 			.warning { lsp.DiagnosticSeverity.warning }
 			.notice { lsp.DiagnosticSeverity.information }
 		}
-		source:   'compiler'
+		source:   'velvet'
 		message:  report.message
 		tags:     tags
 	}

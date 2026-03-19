@@ -38,6 +38,7 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.register_intention(intentions.AddHeapAttributeIntention{})
 	ls.register_intention(intentions.MakePublicIntention{})
 	ls.register_intention(intentions.ExtractVariableIntention{})
+	ls.register_intention(intentions.InlineVariableIntention{})
 	ls.register_intention(intentions.ExtractFunctionIntention{})
 	ls.register_intention(intentions.GenerateConstructorIntention{})
 	ls.register_intention(intentions.ConvertIfToMatchIntention{})
@@ -66,7 +67,7 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 				trigger_characters: ['.', ':', '(', '@']
 			}
 			signature_help_provider:      lsp.SignatureHelpOptions{
-				trigger_characters:   ['(', ',']
+				trigger_characters:   ['(', ',', '{']
 				retrigger_characters: [',', ' ']
 			}
 			code_lens_provider:           lsp.CodeLensOptions{
@@ -414,6 +415,16 @@ fn (mut ls LanguageServer) apply_initialization_options(options lsp.LSPAny) {
 			if v := insp['enable_unused_parameter_warning'] {
 				if v is bool {
 					ls.cfg.inspections.enable_unused_parameter_warning = v
+				}
+			}
+			if v := insp['enable_unused_variable_warning'] {
+				if v is bool {
+					ls.cfg.inspections.enable_unused_variable_warning = v
+				}
+			}
+			if v := insp['enable_unused_import_warning'] {
+				if v is bool {
+					ls.cfg.inspections.enable_unused_import_warning = v
 				}
 			}
 
