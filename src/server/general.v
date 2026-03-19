@@ -3,7 +3,6 @@ module server
 import lsp
 import runtime
 import os
-import project
 import metadata
 import arrays
 import config
@@ -492,7 +491,7 @@ fn (mut ls LanguageServer) find_config() string {
 }
 
 fn (mut ls LanguageServer) setup_toolchain() {
-	toolchain_candidates := project.get_toolchain_candidates()
+	toolchain_candidates := workspace.get_toolchain_candidates()
 	if toolchain_candidates.len == 0 {
 		ls.client.log_message("No toolchain candidates found, some of the features won't work properly.
 Please, set `custom_vroot` in local or global config.

@@ -1,6 +1,6 @@
-module project
+module workspace
 
-import project.flavors
+import server.workspace.flavors
 
 // get_toolchain_candidates looks for possible places where the V compiler was installed.
 // The function returns an array of candidates, where the first element is the highest priority.

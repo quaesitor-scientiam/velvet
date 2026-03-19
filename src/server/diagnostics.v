@@ -7,7 +7,7 @@ import config
 import analyzer
 import server.tform
 import server.inspections
-import server.inspections.compiler
+import server.workspace.compiler
 import server.inspections.psi_inspections
 
 pub fn (mut ls LanguageServer) run_diagnostics_in_bg(uri lsp.DocumentUri) {
