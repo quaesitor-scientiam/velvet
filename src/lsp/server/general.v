@@ -38,6 +38,8 @@ pub fn (mut ls LanguageServer) initialize(params lsp.InitializeParams, mut wr Re
 	ls.register_intention(intentions.AddHeapAttributeIntention{})
 	ls.register_intention(intentions.MakePublicIntention{})
 	ls.register_intention(intentions.ExtractVariableIntention{})
+	ls.register_intention(intentions.ExtractFunctionIntention{})
+	ls.register_intention(intentions.GenerateConstructorIntention{})
 	ls.register_intention(intentions.ConvertIfToMatchIntention{})
 	ls.register_intention(intentions.ImplementInterfaceIntention{})
 

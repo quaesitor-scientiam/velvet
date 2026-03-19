@@ -125,6 +125,12 @@ fn main() {
 		version:     metadata.full_version
 	})
 
+	cmd.add_command(cli.Command{
+		name:        'doctor'
+		description: 'Print a structured environment report useful for bug reports and diagnosing broken setups.'
+		execute:     doctor_cmd
+	})
+
 	cmd.add_flags([
 		cli.Flag{
 			flag:          .bool

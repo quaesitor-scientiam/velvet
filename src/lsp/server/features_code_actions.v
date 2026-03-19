@@ -18,7 +18,8 @@ pub fn (mut ls LanguageServer) code_actions(params lsp.CodeActionParams) ?[]lsp.
 	for r in stored_reports_for_ctx {
 		diag_messages << r.message
 	}
-	ctx := intentions.IntentionContext.with_messages(file.psi_file, params.range.start, diag_messages)
+	ctx := intentions.IntentionContext.with_range(file.psi_file, params.range.start,
+		params.range, diag_messages)
 
 	for _, mut intention in ls.intentions {
 		if !intention.is_available(ctx) {
@@ -33,8 +34,10 @@ pub fn (mut ls LanguageServer) code_actions(params lsp.CodeActionParams) ?[]lsp.
 				command:   intention.id
 				arguments: [
 					json.encode(IntentionData{
-						file_uri: uri
-						position: params.range.start
+						file_uri:      uri
+						position:      params.range.start
+						range_start:   params.range.start
+						range_end:     params.range.end
 					}),
 				]
 			}
@@ -72,8 +75,10 @@ pub fn (mut ls LanguageServer) code_actions(params lsp.CodeActionParams) ?[]lsp.
 				command:   intention.id
 				arguments: [
 					json.encode(IntentionData{
-						file_uri: uri
-						position: params.range.start
+						file_uri:    uri
+						position:    params.range.start
+						range_start: params.range.start
+						range_end:   params.range.end
 					}),
 				]
 			}

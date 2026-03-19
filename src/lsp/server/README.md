@@ -34,3 +34,20 @@ import lsp.server.tform
 import lsp.server.completion
 import lsp.server.intentions
 ```
+
+## Intentions (code actions)
+
+Each intention lives in `src/lsp/server/intentions/` and implements the
+`Intention` interface (id, name, is_available, invoke).  Intentions are
+registered in `general.v` → `initialize()`.
+
+| File | ID | Name | Trigger |
+|---|---|---|---|
+| `ExtractVariableIntention.v` | `velvet.extractVariable` | Extract variable | Cursor on any compound expression |
+| `ExtractFunctionIntention.v` | `velvet.extractFunction` | Extract function | Cursor on a statement inside a function body |
+| `GenerateConstructorIntention.v` | `velvet.generateConstructor` | Generate constructor | Cursor on a struct name or anywhere inside the struct body |
+| `ConvertIfToMatchIntention.v` | `velvet.convertIfToMatch` | Convert if/else to match | Cursor on the leading `if` of an `==`-chain |
+| `ImplementInterfaceIntention.v` | `velvet.implementInterface` | Implement interface | Cursor on a struct name |
+| `MakePublicIntention.v` | `velvet.makePublic` | Make public | Cursor on a private declaration |
+| `AddHeapAttributeIntention.v` | `velvet.addHeapAttribute` | Add `[heap]` | Cursor on a struct name |
+| `AddFlagAttributeIntention.v` | `velvet.addFlagAttribute` | Add `[flag]` | Cursor on an enum name |

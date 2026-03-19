@@ -8,6 +8,9 @@ pub struct IntentionContext {
 	containing_file &psi.PsiFile
 	// position where this intention is available.
 	position lsp.Position
+	// range is the selection range the editor reported with the code-action request.
+	// For point actions (no selection), start == end == position.
+	range lsp.Range
 	// diagnostic_messages collects the plain-text messages from both the
 	// editor's code-action context and the server's stored reports, so
 	// intentions can inspect them without depending on the concrete report type.
@@ -18,6 +21,10 @@ pub fn IntentionContext.from(containing_file &psi.PsiFile, position lsp.Position
 	return IntentionContext{
 		containing_file: containing_file
 		position:        position
+		range:           lsp.Range{
+			start: position
+			end:   position
+		}
 	}
 }
 
@@ -25,6 +32,19 @@ pub fn IntentionContext.with_messages(containing_file &psi.PsiFile, position lsp
 	return IntentionContext{
 		containing_file:     containing_file
 		position:            position
+		range:               lsp.Range{
+			start: position
+			end:   position
+		}
+		diagnostic_messages: messages
+	}
+}
+
+pub fn IntentionContext.with_range(containing_file &psi.PsiFile, position lsp.Position, range lsp.Range, messages []string) IntentionContext {
+	return IntentionContext{
+		containing_file:     containing_file
+		position:            position
+		range:               range
 		diagnostic_messages: messages
 	}
 }

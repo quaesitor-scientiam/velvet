@@ -221,6 +221,10 @@ Make Mutable, Make Public, Add `[heap]`, Add `[flag]`, Import Module, Remove Unu
 
 **Extract Variable** — replaces any selected expression with a fresh `name := expr` declaration inserted on the line above. Trigger: place the cursor on a compound expression and invoke the code-action light-bulb. The variable name is inferred from the expression where possible (e.g. `foo.bar()` → `bar`), otherwise `extracted` is used. If the suggested name already exists as an identifier in the file, velvet automatically appends an incrementing number to avoid shadowing: `extracted`, `extracted2`, `extracted3`, and so on (the same applies to any inferred name such as `bar`, `bar2`, `bar3`, …).
 
+**Extract Function** — wraps the selected statement(s) into a new `fn` inserted immediately after the enclosing function. Velvet analyses the selection to infer parameters (outer-scope variables that the selection reads) and return values (variables defined inside the selection and used after it). A single return value is returned directly; multiple values are returned as a tuple and unpacked at the call site. Types are resolved from the PSI type-inference engine; when a type cannot be determined a `/* T */` placeholder comment is emitted so the code still compiles after manual fixup. Trigger: place the cursor on a statement, or make a multi-line selection spanning several statements, then invoke the code-action light-bulb.
+
+**Generate constructor** — when the cursor is on a struct declaration, generates a `new_<struct_name>(field1 Type1, field2 Type2, ...) StructName` factory function and inserts it directly after the struct's closing brace. Fields that already declare a default value in the struct definition are omitted from the parameter list — only required (non-defaulted) fields become parameters. The visibility of the constructor matches the struct (a `pub` struct gets a `pub fn`). The constructor name follows V naming convention: PascalCase struct names are converted to snake_case (e.g. `MyHttpServer` → `new_my_http_server`). If a constructor with that name already exists in the file the action is suppressed. Trigger: place the cursor on the struct name and invoke the light-bulb.
+
 **Convert `if`/`else` to `match`** — converts an `if` / `else if` chain whose every branch compares the same subject expression with `==` into an idiomatic V `match` block. A trailing `else` branch is preserved as the `match else` arm. Trigger: place the cursor anywhere on the leading `if` keyword and invoke the light-bulb.
 
 **Implement interface** — when the cursor is on a struct declaration, scans all interfaces defined in the workspace and generates stub method bodies for every method the struct does not yet implement. Methods that the struct already satisfies (through `search.supers`) are skipped. If two unimplemented interfaces share a method name, only one stub is emitted. Each stub contains `// TODO: implement` and follows V naming conventions (single-letter receiver). Trigger: place the cursor on the struct name and invoke the light-bulb.
@@ -314,7 +318,7 @@ Verify the installation:
 
 ```sh
 velvet --version
-# velvet version 0.3.4
+# velvet version 0.3.5
 ```
 
 ---
@@ -339,18 +343,18 @@ When up to date:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.4
-[INFO] Latest release: 0.3.4
-[SUCCESS] velvet is up to date (0.3.4)
+[INFO] Local version: 0.3.5
+[INFO] Latest release: 0.3.5
+[SUCCESS] velvet is up to date (0.3.5)
 ```
 
 When behind:
 
 ```txt
 [INFO] Checking for velvet updates...
-[INFO] Local version: 0.3.3
-[INFO] Latest release: 0.3.4
-[UPDATE] velvet 0.3.4 is available (you have 0.3.3)
+[INFO] Local version: 0.3.4
+[INFO] Latest release: 0.3.5
+[UPDATE] velvet 0.3.5 is available (you have 0.3.4)
 
 To update, run:
   cd velvet && git pull && v run build.vsh release
@@ -688,6 +692,32 @@ Test that features are working:
 - **Go to Definition** — place the cursor on a symbol and press **Ctrl+B** (or **Ctrl+Click**); CLion should navigate to the declaration.
 - **Diagnostics** — introduce a type error; a red underline and error tooltip should appear after a short delay.
 - **Code Lens** — hover over `fn main()` or an `interface` declaration; lens annotations should appear above the line.
+
+---
+
+## CLI Commands
+
+Beyond the LSP server itself, velvet ships several CLI sub-commands:
+
+| Command | Description |
+|---|---|
+| `velvet init` | Create a `.velvet/config.toml` in the current project |
+| `velvet doctor` | Print a structured environment report for bug reports |
+| `velvet up` | Update velvet to the latest release |
+| `velvet check-updates` | Check whether a newer release is available |
+| `velvet clear-cache` | Delete the persistent stub index cache |
+
+### `velvet doctor`
+
+Runs a read-only diagnostic sweep and prints a structured report covering:
+
+- **V toolchain** — absolute path to `v` on `PATH` and `v version` output.
+- **Config file** — which config is active (local or global), its path, and its full contents.
+- **Cache directory** — path and total size on disk.
+- **Index file** — whether a stub index file exists inside the cache.
+- **Log file** — path and size of the current log.
+
+The output is designed to be pasted directly into a bug report. It replaces the old "check the log" troubleshooting instruction with a single structured snapshot.
 
 ---
 
